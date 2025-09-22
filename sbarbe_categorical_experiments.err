@@ -1,0 +1,671 @@
+created virtual environment CPython3.11.5.final.0-64 in 10947ms
+  creator CPython3Posix(dest=/localscratch/smithi23.5160247.0/env, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=bundle, setuptools=bundle, wheel=bundle, via=copy, app_data_dir=/home/smithi23/.local/share/virtualenv)
+    added seed packages: pip==25.2, setuptools==80.7.1, wheel==0.45.1+computecanada
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator
+Starting Experiments Expected Time to Complete: 15600.0
+Total Number of Experiments to Complete: (8)
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:4062: FutureWarning: The behavior of DataFrame.std with axis=None is deprecated, in a future version this will reduce over both axes and return a scalar. To retain the old behavior, pass axis=0 (or do not pass axis)
+  return std(axis=axis, dtype=dtype, out=out, ddof=ddof, **kwargs)
+N-Samples: 614 | N-Features: 11 | N-Labels: 2 | N-Categorical: 6 | N-Finite-Numeric: 2 | N-Restricted-Features: 3
+Random-Forest-Loan-settingShuffle0 | Running Sample: 0 of 10 | Prev Start: 2025-09-22 10:02:49.838680 | Current Start: 2025-09-22 10:02:49.839004
+ ____________________
+/home/smithi23/barbe_stable/Stable-BARBE/dataset_helper.py:60: SettingWithCopyWarning: 
+A value is trying to be set on a copy of a slice from a DataFrame
+
+See the caveats in the documentation: https://pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html#returning-a-view-versus-a-copy
+  dataframe.drop(COMMON_UCI_TRIMS, axis=1, inplace=True, errors='ignore')
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:4062: FutureWarning: The behavior of DataFrame.std with axis=None is deprecated, in a future version this will reduce over both axes and return a scalar. To retain the old behavior, pass axis=0 (or do not pass axis)
+  return std(axis=axis, dtype=dtype, out=out, ddof=ddof, **kwargs)
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 0 of 10 | Prev Start: 2025-09-22 10:02:50.430989 | Current Start: 2025-09-22 10:02:50.431308
+ ____________________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+MAID:  0.03182396408171361
+Jaccard 5:  0.8296296296296294
+Jaccard N/2:  0.8296296296296294
+Jaccard N:  0.8612121212121208
+Jaccard Pos 1: 0.6
+Jaccard Pos 2: 0.4888888888888889
+Jaccard Pos 3: 0.5555555555555556
+Jaccard Pos 4: 0.2
+Jaccard Pos 5: 0.7444444444444445
+Jaccard Pos 6: 0.2777777777777778
+Jaccard Pos 7: 0.36666666666666664
+Jaccard Pos 8: 0.3
+Jaccard Pos 9: 0.2916666666666667
+Jaccard Pos 10: 0.11904761904761904
+Jaccard Pos 11: 0.3333333333333333
+MAID:  0.035407945083702534
+Jaccard 5:  0.8296296296296298
+Jaccard N/2:  0.8296296296296298
+Jaccard N:  0.798249158249158
+Jaccard Pos 1: 0.7333333333333333
+Jaccard Pos 2: 0.8888888888888888
+Jaccard Pos 3: 0.4888888888888889
+Jaccard Pos 4: 1.0
+Jaccard Pos 5: 0.7888888888888889
+Jaccard Pos 6: 0.26666666666666666
+Jaccard Pos 7: 0.25555555555555554
+Jaccard Pos 8: 0.3333333333333333
+Jaccard Pos 9: 0.3392857142857143
+Jaccard Pos 10: 0.5
+Jaccard Pos 11: -1
+MAID:  0.028808947145948782
+Jaccard 5:  0.8222222222222221
+Jaccard N/2:  0.8222222222222221
+Jaccard N:  0.881616161616161
+Jaccard Pos 1: 0.5888888888888889
+Jaccard Pos 2: 0.36666666666666664
+Jaccard Pos 3: 0.4222222222222222
+Jaccard Pos 4: 0.45555555555555555
+Jaccard Pos 5: 0.26666666666666666
+Jaccard Pos 6: 0.37777777777777777
+Jaccard Pos 7: 0.3111111111111111
+Jaccard Pos 8: 0.2777777777777778
+Jaccard Pos 9: 0.3
+Jaccard Pos 10: 0.39285714285714285
+Jaccard Pos 11: 1.0
+Random-Forest-Loan-settingShuffle0 | Running Sample: 1 of 10 | Prev Start: 2025-09-22 10:02:49.839004 | Current Start: 2025-09-22 10:04:21.661096
+|| __________________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+MAID:  0.021207573234181817
+Jaccard 5:  0.7333333333333325
+Jaccard N/2:  0.7333333333333325
+Jaccard N:  0.9313131313131306
+Jaccard Pos 1: 0.8333333333333334
+Jaccard Pos 2: 0.4777777777777778
+Jaccard Pos 3: 0.5777777777777777
+Jaccard Pos 4: 0.6444444444444445
+Jaccard Pos 5: 0.4444444444444444
+Jaccard Pos 6: 0.4444444444444444
+Jaccard Pos 7: 0.4444444444444444
+Jaccard Pos 8: 0.15555555555555556
+Jaccard Pos 9: 0.5888888888888889
+Jaccard Pos 10: 0.28888888888888886
+Jaccard Pos 11: 0.13333333333333333
+MAID:  0.029450247905721906
+Jaccard 5:  0.8814814814814813
+Jaccard N/2:  0.8814814814814813
+Jaccard N:  0.8816161616161611
+Jaccard Pos 1: 0.9333333333333333
+Jaccard Pos 2: 0.5777777777777777
+Jaccard Pos 3: 0.5666666666666667
+Jaccard Pos 4: 0.9
+Jaccard Pos 5: 0.5888888888888889
+Jaccard Pos 6: 0.32222222222222224
+Jaccard Pos 7: 0.34444444444444444
+Jaccard Pos 8: 0.2777777777777778
+Jaccard Pos 9: 0.34444444444444444
+Jaccard Pos 10: 0.35714285714285715
+Jaccard Pos 11: 0.3333333333333333
+MAID:  0.02099410597733682
+Jaccard 5:  0.7333333333333325
+Jaccard N/2:  0.7333333333333325
+Jaccard N:  0.8995959595959588
+Jaccard Pos 1: 0.8555555555555555
+Jaccard Pos 2: 0.5
+Jaccard Pos 3: 0.8111111111111111
+Jaccard Pos 4: 0.8
+Jaccard Pos 5: 0.45555555555555555
+Jaccard Pos 6: 0.34444444444444444
+Jaccard Pos 7: 0.32222222222222224
+Jaccard Pos 8: 0.3
+Jaccard Pos 9: 0.3333333333333333
+Jaccard Pos 10: 0.16666666666666666
+Jaccard Pos 11: 0.0
+Random-Forest-Loan-settingShuffle0 | Running Sample: 2 of 10 | Prev Start: 2025-09-22 10:04:21.661096 | Current Start: 2025-09-22 10:06:16.539245
+|||| ________________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+MAID:  0.010512897675530502
+Jaccard 5:  0.5280423280423281
+Jaccard N/2:  0.49059829059829113
+Jaccard N:  0.9733333333333343
+Jaccard Pos 1: 0.6444444444444445
+Jaccard Pos 2: 0.6444444444444445
+Jaccard Pos 3: 0.26666666666666666
+Jaccard Pos 4: 0.17777777777777778
+Jaccard Pos 5: 0.2222222222222222
+Jaccard Pos 6: 0.12222222222222222
+Jaccard Pos 7: 0.2222222222222222
+Jaccard Pos 8: 0.1
+Jaccard Pos 9: 0.1
+Jaccard Pos 10: 0.1111111111111111
+Jaccard Pos 11: 0.1111111111111111
+Jaccard Pos 12: 0.08888888888888889
+Jaccard Pos 13: 0.14444444444444443
+Jaccard Pos 14: 0.06666666666666667
+Jaccard Pos 15: 0.07777777777777778
+Jaccard Pos 16: 0.2
+Jaccard Pos 17: 0.14444444444444443
+Jaccard Pos 18: 0.14444444444444443
+Jaccard Pos 19: 0.1111111111111111
+Jaccard Pos 20: 0.0
+MAID:  0.019631342898543288
+Jaccard 5:  0.565079365079365
+Jaccard N/2:  0.6355866355866353
+Jaccard N:  0.834902343003478
+Jaccard Pos 1: 0.8111111111111111
+Jaccard Pos 2: 0.5444444444444444
+Jaccard Pos 3: 0.6222222222222222
+Jaccard Pos 4: 0.2777777777777778
+Jaccard Pos 5: 0.16666666666666666
+Jaccard Pos 6: 0.3111111111111111
+Jaccard Pos 7: 0.13333333333333333
+Jaccard Pos 8: 0.32222222222222224
+Jaccard Pos 9: 0.16666666666666666
+Jaccard Pos 10: 0.13333333333333333
+Jaccard Pos 11: 0.28888888888888886
+Jaccard Pos 12: 0.1111111111111111
+Jaccard Pos 13: 0.14444444444444443
+Jaccard Pos 14: 0.12222222222222222
+Jaccard Pos 15: 0.12222222222222222
+Jaccard Pos 16: 0.18888888888888888
+Jaccard Pos 17: 0.25
+Jaccard Pos 18: 0.16666666666666666
+Jaccard Pos 19: 0.0
+Jaccard Pos 20: -1
+MAID:  0.013317484544844268
+Jaccard 5:  0.5259259259259258
+Jaccard N/2:  0.4443833943833946
+Jaccard N:  0.9700000000000008
+Jaccard Pos 1: 0.6111111111111112
+Jaccard Pos 2: 0.7
+Jaccard Pos 3: 0.26666666666666666
+Jaccard Pos 4: 0.25555555555555554
+Jaccard Pos 5: 0.1111111111111111
+Jaccard Pos 6: 0.07777777777777778
+Jaccard Pos 7: 0.18888888888888888
+Jaccard Pos 8: 0.14444444444444443
+Jaccard Pos 9: 0.07777777777777778
+Jaccard Pos 10: 0.17777777777777778
+Jaccard Pos 11: 0.1111111111111111
+Jaccard Pos 12: 0.16666666666666666
+Jaccard Pos 13: 0.1
+Jaccard Pos 14: 0.08888888888888889
+Jaccard Pos 15: 0.23333333333333334
+Jaccard Pos 16: 0.08888888888888889
+Jaccard Pos 17: 0.1111111111111111
+Jaccard Pos 18: 0.16666666666666666
+Jaccard Pos 19: 0.13333333333333333
+Jaccard Pos 20: 0.0
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 1 of 10 | Prev Start: 2025-09-22 10:02:50.431308 | Current Start: 2025-09-22 10:07:37.695491
+|| __________________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+MAID:  0.01697215778440637
+Jaccard 5:  0.8740740740740737
+Jaccard N/2:  0.8740740740740737
+Jaccard N:  0.6989770723104058
+Jaccard Pos 1: 0.5333333333333333
+Jaccard Pos 2: 0.4666666666666667
+Jaccard Pos 3: 0.43333333333333335
+Jaccard Pos 4: 0.4888888888888889
+Jaccard Pos 5: 0.8222222222222222
+Jaccard Pos 6: 0.2857142857142857
+Jaccard Pos 7: 0.4523809523809524
+Jaccard Pos 8: 0.2
+Jaccard Pos 9: -1
+Jaccard Pos 10: -1
+Jaccard Pos 11: -1
+MAID:  0.009961962426280202
+Jaccard 5:  0.9333333333333331
+Jaccard N/2:  0.9333333333333331
+Jaccard N:  0.7879805996472664
+Jaccard Pos 1: 0.8888888888888888
+Jaccard Pos 2: 0.7333333333333333
+Jaccard Pos 3: 0.8
+Jaccard Pos 4: 1.0
+Jaccard Pos 5: 0.9111111111111111
+Jaccard Pos 6: 0.15
+Jaccard Pos 7: 0.3333333333333333
+Jaccard Pos 8: -1
+Jaccard Pos 9: -1
+Jaccard Pos 10: -1
+Jaccard Pos 11: -1
+MAID:  0.009669522434091169
+Jaccard 5:  0.8740740740740746
+Jaccard N/2:  0.8740740740740746
+Jaccard N:  0.7379541446208114
+Jaccard Pos 1: 0.8555555555555555
+Jaccard Pos 2: 0.6111111111111112
+Jaccard Pos 3: 0.7333333333333333
+Jaccard Pos 4: 0.6444444444444445
+Jaccard Pos 5: 0.7444444444444445
+Jaccard Pos 6: 0.19047619047619047
+Jaccard Pos 7: 0.0
+Jaccard Pos 8: 0.0
+Jaccard Pos 9: -1
+Jaccard Pos 10: -1
+Jaccard Pos 11: -1
+Random-Forest-Loan-settingShuffle0 | Running Sample: 3 of 10 | Prev Start: 2025-09-22 10:06:16.539245 | Current Start: 2025-09-22 10:07:51.546348
+|||||| ______________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/numpy/_core/fromnumeric.py:3860: RuntimeWarning: Mean of empty slice.
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/numpy/_core/_methods.py:145: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+MAID:  0.03875747307289597
+Jaccard 5:  0.48412698412698435
+Jaccard N/2:  0.49949124949124984
+Jaccard N:  0.9900000000000004
+Jaccard Pos 1: 0.2777777777777778
+Jaccard Pos 2: 0.24444444444444444
+Jaccard Pos 3: 0.2777777777777778
+Jaccard Pos 4: 0.25555555555555554
+Jaccard Pos 5: 0.1111111111111111
+Jaccard Pos 6: 0.1
+Jaccard Pos 7: 0.1
+Jaccard Pos 8: 0.17777777777777778
+Jaccard Pos 9: 0.12222222222222222
+Jaccard Pos 10: 0.1111111111111111
+Jaccard Pos 11: 0.08888888888888889
+Jaccard Pos 12: 0.14444444444444443
+Jaccard Pos 13: 0.16666666666666666
+Jaccard Pos 14: 0.12222222222222222
+Jaccard Pos 15: 0.12222222222222222
+Jaccard Pos 16: 0.14444444444444443
+Jaccard Pos 17: 0.14444444444444443
+Jaccard Pos 18: 0.06666666666666667
+Jaccard Pos 19: 0.08888888888888889
+Jaccard Pos 20: 0.1388888888888889
+MAID:  0.025933010773900932
+Jaccard 5:  0.5968253968253965
+Jaccard N/2:  0.5891293891293893
+Jaccard N:  0.8609410235829216
+Jaccard Pos 1: 0.6333333333333333
+Jaccard Pos 2: 0.5444444444444444
+Jaccard Pos 3: 0.4
+Jaccard Pos 4: 0.2222222222222222
+Jaccard Pos 5: 0.2222222222222222
+Jaccard Pos 6: 0.15555555555555556
+Jaccard Pos 7: 0.24444444444444444
+Jaccard Pos 8: 0.18888888888888888
+Jaccard Pos 9: 0.14444444444444443
+Jaccard Pos 10: 0.25555555555555554
+Jaccard Pos 11: 0.17777777777777778
+Jaccard Pos 12: 0.1111111111111111
+Jaccard Pos 13: 0.16666666666666666
+Jaccard Pos 14: 0.16666666666666666
+Jaccard Pos 15: 0.07777777777777778
+Jaccard Pos 16: 0.1
+Jaccard Pos 17: 0.21428571428571427
+Jaccard Pos 18: 0.21428571428571427
+Jaccard Pos 19: 0.0
+Jaccard Pos 20: -1
+MAID:  0.037037451147636784
+Jaccard 5:  0.5084656084656086
+Jaccard N/2:  0.5481777481777487
+Jaccard N:  0.9800000000000009
+Jaccard Pos 1: 0.5555555555555556
+Jaccard Pos 2: 0.26666666666666666
+Jaccard Pos 3: 0.23333333333333334
+Jaccard Pos 4: 0.24444444444444444
+Jaccard Pos 5: 0.16666666666666666
+Jaccard Pos 6: 0.13333333333333333
+Jaccard Pos 7: 0.14444444444444443
+Jaccard Pos 8: 0.1
+Jaccard Pos 9: 0.1
+Jaccard Pos 10: 0.13333333333333333
+Jaccard Pos 11: 0.13333333333333333
+Jaccard Pos 12: 0.06666666666666667
+Jaccard Pos 13: 0.15555555555555556
+Jaccard Pos 14: 0.16666666666666666
+Jaccard Pos 15: 0.14444444444444443
+Jaccard Pos 16: 0.13333333333333333
+Jaccard Pos 17: 0.14444444444444443
+Jaccard Pos 18: 0.1111111111111111
+Jaccard Pos 19: 0.15555555555555556
+Jaccard Pos 20: 0.07142857142857142
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 2 of 10 | Prev Start: 2025-09-22 10:07:37.695491 | Current Start: 2025-09-22 10:13:22.716622
+|||| ________________
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
+/localscratch/smithi23.5160247.0/env/lib/python3.11/site-packages/sklearn/utils/validation.py:2732: UserWarning: X has feature names, but StandardScaler was fitted without feature names
+  warnings.warn(
