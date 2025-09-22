@@ -1,0 +1,91 @@
+created virtual environment CPython3.11.5.final.0-64 in 298ms
+  creator CPython3Posix(dest=/localscratch/smithi23.5161431.0/env, clear=False, no_vcs_ignore=False, global=False)
+  seeder FromAppData(download=False, pip=bundle, setuptools=bundle, wheel=bundle, via=copy, app_data_dir=/home/smithi23/.local/share/virtualenv)
+    added seed packages: pip==25.2, setuptools==80.7.1, wheel==0.45.1+computecanada
+  activators BashActivator,CShellActivator,FishActivator,NushellActivator,PowerShellActivator,PythonActivator
+Starting Experiments Expected Time to Complete: 16714.285714285714
+Total Number of Experiments to Complete: (120)
+N-Samples: 614 | N-Features: 11 | N-Labels: 2 | N-Categorical: 6 | N-Finite-Numeric: 2 | N-Restricted-Features: 3
+Random-Forest-Loan-settingShuffle3 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:41.556451 | Current Start: 2025-09-22 10:58:41.556721
+ ____________________
+N-Samples: 614 | N-Features: 11 | N-Labels: 2 | N-Categorical: 6 | N-Finite-Numeric: 2 | N-Restricted-Features: 3
+Random-Forest-Loan-settingShuffle6 | Running Sample: 10 of 20 | Prev Start: 2025-09-22 10:58:41.557556 | Current Start: 2025-09-22 10:58:41.557811
+ ____________________
+N-Samples: 614 | N-Features: 11 | N-Labels: 2 | N-Categorical: 6 | N-Finite-Numeric: 2 | N-Restricted-Features: 3
+Neural-Network-Loan-settingShuffle6 | Running Sample: 0 of 10 | Prev Start: 2025-09-22 10:58:41.559136 | Current Start: 2025-09-22 10:58:41.559395
+ ____________________
+N-Samples: 614 | N-Features: 11 | N-Labels: 2 | N-Categorical: 6 | N-Finite-Numeric: 2 | N-Restricted-Features: 3
+Neural-Network-Loan-settingShuffle6 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:41.563415 | Current Start: 2025-09-22 10:58:41.563667
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Random-Forest-Employee-Attrition-settingShuffle0 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:41.571147 | Current Start: 2025-09-22 10:58:41.571431
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Random-Forest-Employee-Attrition-settingShuffle6 | Running Sample: 10 of 20 | Prev Start: 2025-09-22 10:58:41.571675 | Current Start: 2025-09-22 10:58:41.571968
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Random-Forest-Employee-Attrition-settingShuffle3 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:41.572154 | Current Start: 2025-09-22 10:58:41.572420
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Neural-Network-Employee-Attrition-settingShuffle3 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:41.588846 | Current Start: 2025-09-22 10:58:41.589160
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Neural-Network-Employee-Attrition-settingShuffle3 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:41.592319 | Current Start: 2025-09-22 10:58:41.592617
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Random-Forest-Employee-Attrition-settingShuffle3 | Running Sample: 40 of 50 | Prev Start: 2025-09-22 10:58:41.593667 | Current Start: 2025-09-22 10:58:41.593948
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Random-Forest-Employee-Attrition-settingShuffle0 | Running Sample: 40 of 50 | Prev Start: 2025-09-22 10:58:41.594195 | Current Start: 2025-09-22 10:58:41.594462
+ ____________________
+N-Samples: 1470 | N-Features: 30 | N-Labels: 2 | N-Categorical: 7 | N-Finite-Numeric: 11 | N-Restricted-Features: 4
+Neural-Network-Employee-Attrition-settingShuffle0 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:41.594208 | Current Start: 2025-09-22 10:58:41.594482
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:42.097762 | Current Start: 2025-09-22 10:58:42.098034
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:42.098260 | Current Start: 2025-09-22 10:58:42.098506
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Random-Forest-German-Credit-settingShuffle6 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:42.141086 | Current Start: 2025-09-22 10:58:42.141384
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle6 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:42.203395 | Current Start: 2025-09-22 10:58:42.203672
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle6 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:42.205080 | Current Start: 2025-09-22 10:58:42.205383
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle6 | Running Sample: 0 of 10 | Prev Start: 2025-09-22 10:58:42.229698 | Current Start: 2025-09-22 10:58:42.229978
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Random-Forest-German-Credit-settingShuffle0 | Running Sample: 10 of 20 | Prev Start: 2025-09-22 10:58:42.616524 | Current Start: 2025-09-22 10:58:42.616790
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle3 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:58:42.624058 | Current Start: 2025-09-22 10:58:42.624337
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle0 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:58:43.056377 | Current Start: 2025-09-22 10:58:43.056678
+ ____________________
+N-Samples: 1000 | N-Features: 20 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 4 | N-Restricted-Features: 7
+Neural-Network-German-Credit-settingShuffle6 | Running Sample: 10 of 20 | Prev Start: 2025-09-22 10:58:43.149054 | Current Start: 2025-09-22 10:58:43.170474
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Neural-Network-COMPAS-settingShuffle3 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:59:23.129565 | Current Start: 2025-09-22 10:59:23.130145
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Neural-Network-COMPAS-settingShuffle0 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:59:25.648758 | Current Start: 2025-09-22 10:59:25.667506
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Random-Forest-COMPAS-settingShuffle0 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 10:59:34.307890 | Current Start: 2025-09-22 10:59:34.308472
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Neural-Network-COMPAS-settingShuffle6 | Running Sample: 20 of 30 | Prev Start: 2025-09-22 10:59:41.724893 | Current Start: 2025-09-22 10:59:41.725475
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Neural-Network-COMPAS-settingShuffle0 | Running Sample: 30 of 40 | Prev Start: 2025-09-22 11:00:02.970887 | Current Start: 2025-09-22 11:00:02.971454
+ ____________________
+N-Samples: 7214 | N-Features: 31 | N-Labels: 2 | N-Categorical: 13 | N-Finite-Numeric: 9 | N-Restricted-Features: 4
+Neural-Network-COMPAS-settingShuffle0 | Running Sample: 10 of 20 | Prev Start: 2025-09-22 11:00:11.912382 | Current Start: 2025-09-22 11:00:11.949091
+ ____________________

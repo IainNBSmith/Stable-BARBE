@@ -31,7 +31,7 @@ def get_explainer_settings(explainer):
                            'SMOTE',
                            'under-sampling'
                            ]
-        clustering_types = ['Balanced-Clusters'
+        clustering_types = ['Balanced-Clusters',
                             'Gaussian-Mixtures',
                             'None'
                             ]
