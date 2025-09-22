@@ -377,8 +377,7 @@ if explainer == 'BARBE':
 else:
     explainer_setting_pairs = [(0, explainer_setting_pairs)]
 
-perturbed_sample_splits = [(i, i+minimum_saved_unit_size) for i in range(0, int(target_items//minimum_saved_unit_size)+1,
-                                                                         minimum_saved_unit_size)]
+perturbed_sample_splits = [(i, i+minimum_saved_unit_size) for i in range(0, int(target_items), minimum_saved_unit_size)]
 
 experiment_combinations = list(product(black_box_methods, experiment_datasets, explainer_setting_pairs, perturbed_sample_splits))
 
