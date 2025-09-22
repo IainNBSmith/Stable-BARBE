@@ -9,8 +9,9 @@ networkx~=3.4.2
 pillow~=11.1.0
 deap~=1.4.3
 imblearn~=0.0
+ucimlrepo~=0.0.7
+barbe~=0.1.4
 dill~=0.4.0
 matplotlib~=3.10.0
 ./barbe-package/barbe-0.1.5.tar.gz
-ucimlrepo~=0.0.7
 tqdm~=4.67.1
