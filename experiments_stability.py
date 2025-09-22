@@ -363,7 +363,7 @@ experiment_datasets = sys.argv[4:]
 target_items = int(target_items)
 
 # 14 combinations, 56 cpus (each task and model is split in 4 pieces for processing)
-black_box_methods = ['Random-Forest']#, 'Neural-Network']
+black_box_methods = ['Random-Forest', 'Neural-Network']
 #experiment_datasets = ['Loan']#['German-Credit']#, 'COMPAS', 'Loan', 'Employee-Attrition',
 #                       #'Wine', 'Spam', 'Breast-Cancer']
 explainer_settings, explainer_names = get_explainer_settings(explainer)
