@@ -108,7 +108,7 @@ class StabilityMetrics:
                 for j in range(len(X)):
                     if i != j and len(X[j]) > k:
                         set_j = set([X[j][k][0]])
-                        set_j_minus = set() if k-1 < 0 else set([X[i][k - 1][0]])
+                        set_j_minus = set() if k-1 < 0 else set([X[j][k - 1][0]])
                         check_exact = len(set_i.intersection(set_j)) / len(set_i.union(set_j))
                         check_down = len(set_i.intersection(set_j_minus)) / len(set_i.union(set_j_minus))
                         check_up = len(set_i_plus.intersection(set_j)) / len(set_i_plus.union(set_j))

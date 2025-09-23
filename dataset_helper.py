@@ -103,7 +103,7 @@ DATASET_CALL = {
                                                 'c_case_number', 'c_offense_date', 'c_arrest_date', 'r_case_number',
                                                 'vr_case_number', 'screening_date', 'c_jail_in', 'c_jail_out',
                                                 'r_jail_in', 'r_jail_out', 'in_custody', 'out_custody',
-                                                'c_charge_desc', 'r_charge_desc', 'vr_charge_desc']},  # need to add the new removals to work online
+                                                'c_charge_desc', 'r_charge_desc', 'vr_charge_desc', 'v_screening_date', 'vr_offense_date', 'r_offense_date']},  # need to add the new removals to work online
                # Impossible to change attributes cannot change. Lack of counterfactuals could mean bias.
                ['sex', 'age', 'age_cat', 'race']]
 }
