@@ -16,4 +16,5 @@ source $SLURM_TMPDIR/env/bin/activate
 pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
 
-python -W ignore experiments_stability.py BARBE 50 run-experiments Loan Employee-Attrition German-Credit COMPAS
+python -W ignore experiments_stability.py BARBE 50 run-experiments COMPAS Loan Employee-Attrition German-Credit
+

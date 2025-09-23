@@ -127,9 +127,18 @@ def single_repetition(jj, explainer_call=None,
         else:
             result_row.append(-1)
             result_row.append(-1)
-
-        for _ in range(3+training_data.shape[1]):  # put -1 where jaccard metrics are
+        if explanation is None:
+            for _ in range(3+training_data.shape[1]):  # put -1 where jaccard metrics are
+                result_row.append(-1)
+        else:
             result_row.append(-1)
+            result_row.append(-1)
+            result_row.append(-1)
+            for i in range(training_data.shape[1]):
+                if i < len(explanation):
+                    result_row.append(f'{explanation[i][0]}: {explanation[i][1]}')
+                else:
+                    result_row.append(-1)
 
         for metric, metric_call in evaluation_metrics.items():
             result_row.append(metric_call(explanation))
@@ -230,6 +239,7 @@ def stability_experiment(training_data,  # data used to train explainer
             if all_repetitions is not None:
                 all_explanations = list()
                 average_explanation = dict()
+                n_explanations = sum([int(importance is not None) for importance , _ in all_repetitions])
                 for rep_result in all_repetitions:
                     importance, ind_result = rep_result
                     results.loc[results.shape[0]] = ind_result
@@ -239,7 +249,7 @@ def stability_experiment(training_data,  # data used to train explainer
                         for key, imp in importance:
                             if key not in average_explanation.keys():
                                 average_explanation[key] = 0
-                            average_explanation[key] += imp
+                            average_explanation[key] += imp/n_explanations
                     elif not isinstance(ind_result, list):
                         print(f"REPETITION ERROR {selected_exp_name}: {ind_result}")
                 list_average_explanation[j].append(average_explanation)
@@ -321,14 +331,14 @@ def stability_experiment(training_data,  # data used to train explainer
                        f"_stability_results.csv")
 
 
-def check_results_exist(exp_combs):
+def check_results_exist(exp_combs):  # checking will still take a while
     final_experiments = list()
     for assigned_exp in exp_combs:
         blackbox, dataset, explainers_assigned, sample_splits = assigned_exp
         low_split, high_split = sample_splits
         n_shuffle, explainers_assigned = explainers_assigned
         data_name = f'{blackbox}-{dataset}-settingShuffle{n_shuffle}'
-        result_name = ("results/" + "_".join([data_name, str(explainers_assigned),
+        result_name = ("results/" + "_".join([data_name, str(explainer),
                                              "nruns" + str(low_split - high_split)]) +
                        f"_{low_split}-{high_split - 1}"
                        f"_stability_results.csv")
@@ -369,11 +379,12 @@ black_box_methods = ['Random-Forest', 'Neural-Network']
 explainer_settings, explainer_names = get_explainer_settings(explainer)
 explainer_setting_pairs = [(explainer_names[i], explainer_settings[i]) for i in range(len(explainer_settings))]
 # randomize to distribute the load
-random.Random(32).shuffle(explainer_setting_pairs)
+#random.Random(32).shuffle(explainer_setting_pairs)
 
 # split into 3 pieces
 if explainer == 'BARBE':
-    explainer_setting_pairs = [(j, [explainer_setting_pairs[i] for i in range(j, j+3)]) for j in range(0, len(explainer_setting_pairs), 3)]
+    # redid this so that each individual does not run three sets of parameters, they will instead each run one to hopefully speed up processing
+    explainer_setting_pairs = [(j, [explainer_setting_pairs[j]]) for j in range(0, len(explainer_setting_pairs))]
 else:
     explainer_setting_pairs = [(0, explainer_setting_pairs)]
 
@@ -385,7 +396,7 @@ experiment_combinations = list(product(black_box_methods, experiment_datasets, e
 experiment_combinations = check_results_exist(experiment_combinations)
 
 # shuffle the whole set of combinations for better distribution
-random.Random(32).shuffle(experiment_combinations)
+#random.Random(32).shuffle(experiment_combinations)
 
 ncpus = int(os.environ.get('SLURM_CPUS_PER_TASK', default=1))
 

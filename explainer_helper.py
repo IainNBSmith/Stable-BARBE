@@ -7,7 +7,7 @@ import itertools
 EXPLAINER_SETTINGS = {
     'BARBE': [{'n_perturbations': 1000,
                'learn_negation_rules': False,
-               'n_bins': 10}],
+               'n_bins': 5}],
     'LORE': [{}],
     'LIME': [{}],
     'S-LIME': [{}],
