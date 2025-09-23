@@ -1,0 +1,11 @@
+# ********** LARGE RESULT FILES ********** #
+/results
+
+*.txt
+!requirements.txt
+!/barbe-package/*
+
+
+# ********** SLURM OUTPUT FILES ********** #
+*.err
+*.out
