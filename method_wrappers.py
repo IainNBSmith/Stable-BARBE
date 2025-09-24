@@ -5,37 +5,35 @@ Purpose: This script wraps each method to give all of them the same data
  in this script -- for example, when we generate counterfactuals -- while
  other handling is done by BARBE.
 
-The methods handled in this script and how they are handled:
-- LORE: input/training/explanation (by BARBE), counterfactual (by us)
-    - (by BARBE) they added methods for getting the perturbed data
-    - (by BARBE) they added methods for getting evaluation metrics
-    - (by us) we added a method for getting counterfactuals (give it a fair shot while trying to be in distribution)
-        - if x > number (is the counterfactual) then try x + std.dev/5
-        - if x <= number then try x - std.dev/5
-- DiCE: input/training/counterfactual (by us)
-    - (by us) we put the training/data formatting into a class call
-    - (by us) we added dummy methods and named methods for common calls
-- EECE: input/training/model/counterfactual (by us)
-    - (by us) we added a function to train an RF in the same way as BARBE
-
-Known modifications (if any) done by this and other scripts that could
- impact the results:
-- LORE: - Apply the counterfactual rules by adding or subtracting 1/5 of a standard deviation (if on an edge) or
-        - We set the value to the middle of a rule if there is a bound
-        - When not numeric we set the counterfactual to the next most likely categorical value
-- DiCE: misc: Given {0, 1} class label for experiment setting
-- EECE: - If the bbmodel is not a Random Forest then we train a surrogate RF the same way that original BARBE is trained
-        - Added processing steps that allow for the handling of a pipelined random forest
+Our comparisons include:
+    - LORE: Rule based method with different perturbation strategy
+    - LIME: Popular method baseline
+    - S-LIME: Improvement to LIME specifically for stability
+    - SmoothGrad: Gradient based explanation method (usually for images but we will include)
+    - SHAP: Non-surrogate / Non-perturbation based explainer for comparison
 
 """
 from barbe.utils.lore_interface import LoreExplainer
 from barbe.perturber import BarbePerturber
 import numpy as np
 
+# TODO: Methods to add -- for each wrapper
+#   1) explain(pert_row.copy(), bbmodel, ignore_errors=True)
+#           -> [(feat1, imp1), (feat2, imp2), ...] where sum(imp1, imp2, ...) = 1 or None
+#   2) get_surrogate_fidelity(comparison_model=bbmodel,
+#                             comparison_data=test_without_perturb,
+#                             weights='euclidean',
+#                             original_data=pert_row)
+#           -> float() or -1 if Not Applicable
+#   3) predict(X) -> label (in same format as bbmodel.predict())
+#   4) __init__(training_data=random_training_data,
+#               **selected_exp_settings)
+#           -> None (store the training data if needed later, likewise with settings)
+
 
 class WrappedLore(LoreExplainer):
     __doc__ = '''
-    Reason: 
+    Reason: Lore wrapper to make it output expected formats --
     
     '''
 
@@ -61,6 +59,7 @@ class WrappedLore(LoreExplainer):
                                **kwargs)
 
 
+# Mostly just call the existing BARBE methods
 class WrappedLime:
     pass
 
@@ -69,5 +68,12 @@ class WrappedSLime:
     pass
 
 
-class WrappedGradient:
+# this will require a call which creates a wrapped blackbox in the format SmoothGrad expects
+class WrappedSmoothGrad:
+    pass
+
+
+# will have to pass each piece of the models, the transformer ['pre'] and the actual model ['clf']
+#  I think that SHAP can handle the
+class WrappedSHAP:
     pass

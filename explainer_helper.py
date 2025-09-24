@@ -11,7 +11,7 @@ EXPLAINER_SETTINGS = {
     'LORE': [{}],
     'LIME': [{}],
     'S-LIME': [{}],
-    'Gradient': [{}]
+    'SmoothGrad': [{}]
 }
 
 EXPLAINER_NAMES = {
@@ -19,7 +19,7 @@ EXPLAINER_NAMES = {
     'LORE': [],
     'Lime': [],
     'S-LIME': [],
-    'Gradient': []
+    'SmoothGrad': []
 }
 
 
