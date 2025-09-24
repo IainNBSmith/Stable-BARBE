@@ -59,13 +59,13 @@ import pickle
 from functools import partial
 from evaluation_metrics import StabilityMetrics
 from stable_extension import ClusterBalancedBARBE
-from method_wrappers import WrappedLore, WrappedLime, WrappedSLime, WrappedGradient
+#from method_wrappers import WrappedLore, WrappedLime, WrappedSLime, WrappedGradient
 EXPLAINER_OBJECTS = {
     'BARBE': ClusterBalancedBARBE,
-    'LORE': WrappedLore,
-    'LIME': WrappedLime,
-    'S-LIME': WrappedSLime,
-    'Gradient': WrappedGradient
+    #'LORE': WrappedLore,
+    #'LIME': WrappedLime,
+    #'S-LIME': WrappedSLime,
+    #'Gradient': WrappedGradient
 }
 
 
@@ -337,7 +337,7 @@ def check_results_exist(exp_combs):  # checking will still take a while
         blackbox, dataset, explainers_assigned, sample_splits = assigned_exp
         low_split, high_split = sample_splits
         n_shuffle, explainers_assigned = explainers_assigned
-        data_name = f'{blackbox}-{dataset}-settingShuffle{n_shuffle}'
+        data_name = f'supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}'
         result_name = ("results/" + "_".join([data_name, str(explainer),
                                              "nruns" + str(low_split - high_split)]) +
                        f"_{low_split}-{high_split - 1}"
@@ -429,7 +429,7 @@ def worker_process_call(experiment_assigned):
                          explainer_settings=explainers_assigned,
                          local_test_start=int(low_split),
                          local_test_end=int(high_split) if high_split < test_data.shape[0] else int(test_data.shape[0]),
-                         data_name=f'{blackbox}-{dataset}-settingShuffle{n_shuffle}')
+                         data_name=f'supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}')
 
 
 if ncpus == 1:
