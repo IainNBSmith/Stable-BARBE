@@ -13,6 +13,9 @@ TODO: add a file "experiments_faithfulness.py" which will have (will do time per
         - Just increases processing time
 
 '''
+import sys
+#print(sys.path)
+#assert False
 import multiprocessing as mp
 import os
 from evaluation_metrics import *
@@ -59,7 +62,7 @@ import pickle
 from functools import partial
 from evaluation_metrics import StabilityMetrics
 from stable_extension import ClusterBalancedBARBE
-#from method_wrappers import WrappedLore, WrappedLime, WrappedSLime, WrappedGradient
+#from method_wrappers import WrappedLore#, WrappedLime  #, WrappedSLime, WrappedGradient
 EXPLAINER_OBJECTS = {
     'BARBE': ClusterBalancedBARBE,
     #'LORE': WrappedLore,
@@ -146,6 +149,7 @@ def single_repetition(jj, explainer_call=None,
         return explanation, result_row
 
     except Exception as e:
+        #print(traceback.format_exc())
         return None, str(e)
 
 
@@ -244,7 +248,14 @@ def stability_experiment(training_data,  # data used to train explainer
                     importance, ind_result = rep_result
                     results.loc[results.shape[0]] = ind_result
                     if importance is not None:
-                        importance = [(feat, imp) for feat, imp in importance if abs(imp) > 1e-8]
+                        temp_importance = list()
+                        #print(importance)
+                        for feat, imp in importance:
+                            if abs(imp) > 1e-8:
+                                temp_importance.append((feat, imp))
+                        importance = temp_importance
+                        #importance = [(feat, imp) for feat, imp in importance if abs(imp) > 1e-8]
+                        #print(importance)
                         all_explanations.append(importance)
                         for key, imp in importance:
                             if key not in average_explanation.keys():
@@ -337,7 +348,7 @@ def check_results_exist(exp_combs):  # checking will still take a while
         blackbox, dataset, explainers_assigned, sample_splits = assigned_exp
         low_split, high_split = sample_splits
         n_shuffle, explainers_assigned = explainers_assigned
-        data_name = f'supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}'
+        data_name = f'signScaled-supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}'
         result_name = ("results/" + "_".join([data_name, str(explainer),
                                              "nruns" + str(low_split - high_split)]) +
                        f"_{low_split}-{high_split - 1}"
@@ -388,7 +399,7 @@ if explainer == 'BARBE':
 else:
     explainer_setting_pairs = [(0, explainer_setting_pairs)]
 
-perturbed_sample_splits = [(i, i+minimum_saved_unit_size) for i in range(0, int(target_items), minimum_saved_unit_size)]
+perturbed_sample_splits = [(i, i+minimum_saved_unit_size if i+minimum_saved_unit_size < target_items else target_items) for i in range(0, int(target_items), minimum_saved_unit_size)]
 
 experiment_combinations = list(product(black_box_methods, experiment_datasets, explainer_setting_pairs, perturbed_sample_splits))
 
@@ -429,7 +440,7 @@ def worker_process_call(experiment_assigned):
                          explainer_settings=explainers_assigned,
                          local_test_start=int(low_split),
                          local_test_end=int(high_split) if high_split < test_data.shape[0] else int(test_data.shape[0]),
-                         data_name=f'supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}')
+                         data_name=f'signScaled-supportImportance-{blackbox}-{dataset}-settingShuffle{n_shuffle}')
 
 
 if ncpus == 1:

@@ -168,11 +168,15 @@ class StabilityMetrics:
         #  that explanation
         global_explanation_dict = dict()
         for single_average_explanation in all_explanations:
-            total_imp = sum([imp for _, imp in single_average_explanation])
+            total_abs_imp = 0
+            for _, imp in single_average_explanation:
+                total_abs_imp += abs(imp)
+
             for feat, imp in single_average_explanation:
                 if feat not in global_explanation_dict:
                     global_explanation_dict[feat] = 0
-                global_explanation_dict[feat] += imp/(total_imp*len(all_explanations))
+                if total_abs_imp != 0:
+                    global_explanation_dict[feat] += abs(imp)/(abs(total_abs_imp)*len(all_explanations))
 
         global_explanation = sorted([(feat, imp) for feat, imp in global_explanation_dict.items()], key=lambda x: abs(x[1]), reverse=True)
 
@@ -191,7 +195,10 @@ class StabilityMetrics:
         exp_rc_ordered_feats = list()
         for feat, imp in gt_feat_imp:
             rc_ordered_feats.append(imp)
-            exp_rc_ordered_feats.append(global_explanation_dict[feat])
+            if feat in global_explanation_dict:
+                exp_rc_ordered_feats.append(global_explanation_dict[feat])
+            else:
+                exp_rc_ordered_feats.append(0)
 
         #print(global_explanation)
         #print(gt_feat_imp)
