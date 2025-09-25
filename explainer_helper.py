@@ -15,11 +15,11 @@ EXPLAINER_SETTINGS = {
 }
 
 EXPLAINER_NAMES = {
-    'BARBE': [],
-    'LORE': [],
-    'Lime': [],
-    'S-LIME': [],
-    'SmoothGrad': []
+    'BARBE': [''],
+    'LORE': ['LORE'],
+    'LIME': ['LIME'],
+    'S-LIME': ['S-LIME'],
+    'SmoothGrad': ['SmoothGrad']
 }
 
 

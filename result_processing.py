@@ -99,6 +99,7 @@ def get_all_results(explainer=None, dataset=None, blackbox=None, settings=None,
             df = df.loc[df['sample-number'] == settings].copy()
         df['Clustering'] = df['sample-number'].apply(func=get_clustering_from_method)
         df['Balancing'] = df['sample-number'].apply(func=get_balancing_from_method)
+        df['Correlation'] = df['fidelity'].apply(func=lambda x: x if not check_numeric(x) else abs(float(x)))
     else:
         if stability:
             df = df.loc[df['repetition-number'] == "stability"].copy()
@@ -122,8 +123,12 @@ def plot_box_barbe_tuning(res_df, y_value):
 
     res_df[y_value] = res_df[y_value].astype(float)
     res_df = res_df.loc[res_df[y_value] > -1]
-    #sns.boxplot(data=res_df, x='Clustering', hue='Balancing', y=y_value)
-    sns.violinplot(data=res_df, cut=0, bw_adjust=0.5, inner='points', x='Clustering', hue='Balancing', y=y_value)
+    sns.boxplot(data=res_df, x='Clustering', hue='Balancing', y=y_value)
+    #sns.violinplot(data=res_df,
+    #               #cut=0,
+    #               bw_adjust=0.5,
+    #               inner='points',
+    #               x='Clustering', hue='Balancing', y=y_value)
     #plt.ylim((-0.01, 0.15))
     plt.show()
 
@@ -158,10 +163,10 @@ def plot_line_barbe_tuning(res_df):
 
 
 if __name__ == "__main__":
-    res_df = get_all_results(stability=False, overall=True, dataset=None)
+    res_df = get_all_results(stability=False, overall=True, dataset=None, pre='supportImportance-')
     #print(res_df.columns)
     #print(res_df['fidelity'])
-    plot_box_barbe_tuning(res_df, 'fidelity')
+    plot_box_barbe_tuning(res_df, 'Correlation')
     #plot_line_barbe_tuning(res_df)
 
 

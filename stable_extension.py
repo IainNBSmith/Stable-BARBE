@@ -506,7 +506,7 @@ class ClusterBalancedPertuber(BarbePerturber):
         elif self._named_balancing_method == 'under-sampling':
             perturbed_data = self._undersample_balance(perturbed_data.shape[0], bbmodel, data_row=data_row)
 
-        else:
+        elif self._named_balancing_method != 'None' and self._named_balancing_method is not None:
             print(f"Stable BARBE Warning: No viable balancing method given, "
                   f"user provided {self._named_balancing_method} instead.")
 
