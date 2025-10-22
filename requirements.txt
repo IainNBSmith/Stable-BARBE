@@ -18,5 +18,4 @@ tqdm~=4.67.1
 setuptools~=65.5.0
 pyDOE2~=1.3.0
 joblib~=1.4.2
-barbe~=0.1.6
 seaborn~=0.13.2
