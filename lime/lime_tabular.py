@@ -139,6 +139,7 @@ class LimeTabularExplainer(object):
                  sample_around_instance=False,
                  random_state=None,
                  training_data_stats=None):
+
         """Init function.
 
         Args:
@@ -265,18 +266,25 @@ class LimeTabularExplainer(object):
 
         # Though set has no role to play if training data stats are provided
         self.scaler = None
-        # IAIN may need to modify this for the benifit of the doubt for LIME
+
         self.scaler = sklearn.preprocessing.StandardScaler(with_mean=False)
         self.scaler.fit(training_data)
         self.feature_values = {}
         self.feature_frequencies = {}
 
+        print("Categories: ", self.categorical_features)
+        if 'target' in self.categorical_features:
+            cats_new = list()
+            for feature in self.categorical_features:
+                if feature != 'target':
+                    cats_new.append(feature)
+            self.categorical_features = cats_new
         for feature in self.categorical_features:
             if training_data_stats is None:
                 if self.discretizer is not None:    ## This code block runs
-                    column = discretized_training_data[:, feature]
+                    column = discretized_training_data.loc[:, feature]
                 else:
-                    column = training_data[:, feature]
+                    column = training_data.loc[:, feature]
 
                 feature_count = collections.Counter(column)
                 values, frequencies = map(list, zip(*(sorted(feature_count.items()))))
@@ -287,8 +295,10 @@ class LimeTabularExplainer(object):
             self.feature_values[feature] = values
             self.feature_frequencies[feature] = (np.array(frequencies) /
                                                  float(sum(frequencies)))
-            self.scaler.mean_[feature] = 0
-            self.scaler.scale_[feature] = 1
+            print(feature)
+            print(feature_names)
+            self.scaler.mean_[feature_names.index(feature)] = 0
+            self.scaler.scale_[feature_names.index(feature)] = 1
 
         #print('after = ', training_data)
 

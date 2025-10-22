@@ -62,13 +62,14 @@ import pickle
 from functools import partial
 from evaluation_metrics import StabilityMetrics
 from stable_extension import ClusterBalancedBARBE
-#from method_wrappers import WrappedLore#, WrappedLime  #, WrappedSLime, WrappedGradient
+from method_wrappers import WrappedLore, WrappedLime, WrappedSLime, WrappedSHAP#, WrappedGradient
 EXPLAINER_OBJECTS = {
     'BARBE': ClusterBalancedBARBE,
-    #'LORE': WrappedLore,
-    #'LIME': WrappedLime,
-    #'S-LIME': WrappedSLime,
-    #'Gradient': WrappedGradient
+    'LORE': WrappedLore,
+    'LIME': WrappedLime,
+    'S-LIME': WrappedSLime,
+    #'Gradient': WrappedGradient,
+    'SHAP': WrappedSHAP
 }
 
 
@@ -100,7 +101,9 @@ def single_repetition(jj, explainer_call=None,
         #                                                             12, 765, 74111, 89, 1][jj])
 
         # makes an explainer object from whichever named method was given
+
         explainer = explainer_call(training_data=random_training_data,
+                                   categorical_features=categorical_features,
                                    **selected_exp_settings)
 
         start = time.time()
@@ -149,7 +152,7 @@ def single_repetition(jj, explainer_call=None,
         return explanation, result_row
 
     except Exception as e:
-        #print(traceback.format_exc())
+        print(traceback.format_exc())
         return None, str(e)
 
 
@@ -384,7 +387,7 @@ experiment_datasets = sys.argv[4:]
 target_items = int(target_items)
 
 # 14 combinations, 56 cpus (each task and model is split in 4 pieces for processing)
-black_box_methods = ['Random-Forest', 'Neural-Network']
+black_box_methods = ['Random-Forest', 'Neural-Network']  # 'Random-Forest',
 #experiment_datasets = ['Loan']#['German-Credit']#, 'COMPAS', 'Loan', 'Employee-Attrition',
 #                       #'Wine', 'Spam', 'Breast-Cancer']
 explainer_settings, explainer_names = get_explainer_settings(explainer)
@@ -397,14 +400,15 @@ if explainer == 'BARBE':
     # redid this so that each individual does not run three sets of parameters, they will instead each run one to hopefully speed up processing
     explainer_setting_pairs = [(j, [explainer_setting_pairs[j]]) for j in range(0, len(explainer_setting_pairs))]
 else:
+    # for each other, we will be calling each of LIME, S-LIME, and SHAP separately for 6 jobs
     explainer_setting_pairs = [(0, explainer_setting_pairs)]
 
 perturbed_sample_splits = [(i, i+minimum_saved_unit_size if i+minimum_saved_unit_size < target_items else target_items) for i in range(0, int(target_items), minimum_saved_unit_size)]
 
-experiment_combinations = list(product(black_box_methods, experiment_datasets, explainer_setting_pairs, perturbed_sample_splits))
+experiment_combinations = list(product([black_box_methods[0]], experiment_datasets, [explainer_setting_pairs[0]], [perturbed_sample_splits[0]]))
 
 # avoid rerunning some experiments if the results are already there
-experiment_combinations = check_results_exist(experiment_combinations)
+#experiment_combinations = check_results_exist(experiment_combinations)
 
 # shuffle the whole set of combinations for better distribution
 #random.Random(32).shuffle(experiment_combinations)
@@ -430,6 +434,7 @@ def worker_process_call(experiment_assigned):
     bbmodel_training_labels = bbmodel.predict(training_data)
     explainer_training_data = get_training_proportion(training_data, bbmodel_training_labels, categorical_features)
     explainer_training_data_label = bbmodel.predict(explainer_training_data)
+    #return
 
     stability_experiment(explainer_training_data, explainer_training_data_label,
                          test_data, test_data,

@@ -11,6 +11,12 @@ deap~=1.4.3
 imblearn~=0.0
 ucimlrepo~=0.0.7
 dill~=0.4.0
-matplotlib~=3.10.0
-./barbe-package/barbe-0.1.6.tar.gz
+matplotlib~=3.9.0
+./barbe-package/barbe-0.1.7.tar.gz
 tqdm~=4.67.1
+
+setuptools~=65.5.0
+pyDOE2~=1.3.0
+joblib~=1.4.2
+barbe~=0.1.6
+seaborn~=0.13.2

@@ -29,7 +29,7 @@ def fit(df, class_name, columns, features_type, discrete, continuous,
         names_file.write('%s%s%s%s%s\n' % (col, sep, col_type, sep, disc_cont))
     names_file.close()
     
-    cmd = '../../LORE/yadt/dTcmd.exe -fd %s -fm %s -sep %s -d %s' % (
+    cmd = './LORE/yadt/dTcmd.exe -fd %s -fm %s -sep %s -d %s' % (
         data_filename, names_filename, sep, tree_filename)
     print("COMMAND PASSED: ", cmd.split())
     output = subprocess.run(cmd.split(), stderr=subprocess.STDOUT)
@@ -47,7 +47,14 @@ def fit(df, class_name, columns, features_type, discrete, continuous,
     #    print("Why me??!!")
     #else:
     #    print("Why not me??!!")
-    dt = nx.DiGraph(nx.drawing.nx_pydot.read_dot(tree_filename))
+    import pydot
+    with open(tree_filename, "r") as f:
+        data = f.read()
+
+    # List of one or more "pydot.Dot" instances deserialized from this file.
+    P_list = pydot.graph_from_dot_data(data)
+
+    dt = nx.DiGraph(from_pydot(P_list[0]))
     dt_dot = pydotplus.graph_from_dot_data(open(tree_filename, 'r').read())
     
     if os.path.exists(data_filename):
@@ -74,14 +81,90 @@ def predict(dt, X, class_name, features_type, discrete, continuous, leafnode=Tru
         y, tp = predict_single_record(dt, x, class_name, edge_labels, node_labels, node_isleaf,
                                       features_type, discrete, continuous)
         if y is None:
-            continue
-        y_list.append(y)
-        lf_list.append(tp[-1])
+            y_list.append("unknown-pyadt")
+        else:
+            y_list.append(y)
+            lf_list.append(tp[-1])
     
     if leafnode:
         return np.array(y_list), lf_list
     
     return np.array(y_list)
+
+
+def from_pydot(P):
+
+    try:
+        if P.get_strict():
+            multiedges = False
+        else:
+            multiedges = True
+    except:
+        if P.get_strict(None):
+            multiedges = False
+        else:
+            multiedges = True
+
+    if P.get_type() == "graph":  # undirected
+        if multiedges:
+            N = nx.MultiGraph()
+        else:
+            N = nx.Graph()
+    else:
+        if multiedges:
+            N = nx.MultiDiGraph()
+        else:
+            N = nx.DiGraph()
+
+    # assign defaults
+    name = P.get_name().strip('"')
+    if name != "":
+        N.name = name
+
+    # add nodes, attributes to N.node_attr
+    for p in P.get_node_list():
+        n = p.get_name().strip('"')
+        if n in ("node", "graph", "edge"):
+            continue
+        N.add_node(n, **p.get_attributes())
+
+    # add edges
+    for e in P.get_edge_list():
+        u = e.get_source()
+        v = e.get_destination()
+        attr = e.get_attributes()
+        s = []
+        d = []
+
+        if isinstance(u, str):
+            s.append(u.strip('"'))
+        else:
+            for unodes in u["nodes"]:
+                s.append(unodes.strip('"'))
+
+        if isinstance(v, str):
+            d.append(v.strip('"'))
+        else:
+            for vnodes in v["nodes"]:
+                d.append(vnodes.strip('"'))
+
+        for source_node in s:
+            for destination_node in d:
+                N.add_edge(source_node, destination_node, **attr)
+
+    # add default attributes for graph, nodes, edges
+    pattr = P.get_attributes()
+    if pattr:
+        N.graph["graph"] = pattr
+    try:
+        N.graph["node"] = P.get_node_defaults()[0]
+    except (IndexError, TypeError):
+        pass  # N.graph['node']={}
+    try:
+        N.graph["edge"] = P.get_edge_defaults()[0]
+    except (IndexError, TypeError):
+        pass  # N.graph['edge']={}
+    return N
 
 
 def get_node_labels(dt):
@@ -100,6 +183,8 @@ def predict_single_record(dt, x, class_name, edge_labels, node_labels, node_isle
     count = 0
     while not node_isleaf[node]:
         att = node_labels[node]
+        #print(att)
+        #print(x)
         val = x[att]
         for child in dt.neighbors(node):
             count += 1
