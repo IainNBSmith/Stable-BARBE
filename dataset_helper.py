@@ -102,8 +102,8 @@ DATASET_CALL = {
                                'trim_columns': ['id', 'name', 'first', 'last', 'compas_screening_date', 'dob',
                                                 'c_case_number', 'c_offense_date', 'c_arrest_date', 'r_case_number',
                                                 'vr_case_number', 'screening_date', 'c_jail_in', 'c_jail_out',
-                                                'r_jail_in', 'r_jail_out', 'in_custody', 'out_custody',
-                                                'c_charge_desc', 'r_charge_desc', 'vr_charge_desc', 'v_screening_date', 'vr_offense_date', 'r_offense_date']},  # need to add the new removals to work online
+                                                'r_jail_in', 'r_jail_out', 'in_custody', 'out_custody', 'c_charge_desc',
+                                                'r_charge_desc', 'vr_charge_desc', 'v_screening_date', 'vr_offense_date', 'r_offense_date']},
                # Impossible to change attributes cannot change. Lack of counterfactuals could mean bias.
                ['sex', 'age', 'age_cat', 'race']]
 }
@@ -130,13 +130,14 @@ def get_dataset_attribute_table(dataframe, labels, categorical_features, numeric
           f'N-Restricted-Features: {len(restricted_features)}')
 
 
-def get_training_proportion(training_data, bbmodel_labels, categorical_features, proportion=1, random_state=32):
+def get_training_proportion(training_data, bbmodel_labels, categorical_features, proportion=0.4, random_state=32):
     # make sure there is at least one sample of each class
     training_data['target'] = bbmodel_labels
     categorical_features += ['target']
 
-    explainer_training_data = training_data.sample(frac=proportion, random_state=random_state)
-    remaining_training_data = training_data.drop(explainer_training_data.index, axis=0, inplace=False)
+    explainer_training_data = training_data.sample(frac=proportion, random_state=random_state).copy()
+    remaining_training_data = training_data.drop(explainer_training_data.index, axis=0, inplace=False).copy()
+    
     for col_name in categorical_features:
         distinct_values_in_exp = np.unique(explainer_training_data[col_name])
         all_distinct_values = np.unique(training_data[col_name])
