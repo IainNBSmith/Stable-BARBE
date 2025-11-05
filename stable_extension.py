@@ -32,6 +32,111 @@ from barbe.perturber import BarbePerturber
 from imblearn.over_sampling import SMOTE
 from sklearn.mixture import GaussianMixture
 
+# TODO: add to reqs
+from mixture_models import mixt
+from autograd.scipy.special import gammaln
+
+
+class MixtWrapper:
+
+    def __init__(self, **kwargs):
+        self._init_params_kwargs = kwargs
+        self._model = None
+        self._params = None
+
+    def get_mean(self, k):
+        #print("CHECK: ", self._params.keys())
+        return self._params['means'][k]
+
+    def get_cov(self, k):
+        sqrt_cov = self._params['sqrt_covs'][k]
+        #print("SQRT COV: ", k, self._params['sqrt_covs'][k])
+        return np.square(sqrt_cov)
+
+    def fit(self, X, y=None):
+        X = X.to_numpy()
+        self._model = mixt.TMM(X)
+        init_params = self._model.init_params(**self._init_params_kwargs)
+        self._params = self._model.fit(init_params, "Newton-CG")[-1]
+
+        return self.predict(X)
+
+    def predict(self, X):
+        return self._model.labels(X, self._params)
+
+    def predict_proba(self, X):
+        cluster_lls = []
+        for log_proportion, mean, cov_sqrt, dof in zip(*self._model.unpack_params(self._params)):
+            D = len(mean)
+            logpdf = (
+                    gammaln((dof + D) / 2)
+                    - gammaln(dof / 2)
+                    - 0.5 * np.log(np.linalg.det(np.pi * dof * cov_sqrt.T @ cov_sqrt))
+                    - 0.5
+                    * (dof + D)
+                    * np.log(
+                1
+                + np.sum(((X - mean) @ np.linalg.inv(cov_sqrt)) ** 2, axis=1)
+                / dof
+            )
+            )
+            cluster_lls.append(log_proportion + logpdf)
+        return np.array(cluster_lls) / np.sum(np.array(cluster_lls), axis=0)
+
+
+class ContaminatedMixtures:
+    __doc__ = '''
+    '''
+
+    def __init__(self, weight_function=None):
+        self._sigma = None
+        self._alpha = None
+        self._mu = None
+        self._eta = None
+        self._w = weight_function if weight_function is not None else \
+            lambda x: x
+        pass
+
+    def _init_clusters(self, X, y):
+        # call kmeans for initialization
+        pass
+
+    def _phi(self, X):
+        p = X.shape[1]
+        return ((2*np.pi)**(-p/2)) * (np.linalg.det(self._sigma)**(-1/2)) * np.exp((-1/2)*(X - self._mu).T.dot(np.linalg.inv(self._sigma)).dot(X - self._mu))
+
+    def _likelyhood(self, X, pi, z, v):
+        return np.log(np.prod(np.prod(pi * ((self._alpha * self._phi(X))**(v)) * (((1-self._alpha)*self._phi(X))**(1-v)))**(z), axis=0), axis=0)
+
+    def _e_step(self, X, z, v):
+        # calculate the expected values of z and v
+        z = None
+        v = None
+        return z, v
+
+    def _cm_step_1(self, X, z, v):
+        # calculate pi, alpha, mu, Sigma,
+        pi = np.sum(z, axis=0) / z.shape[0]
+        self._alpha = np.sum(z * v, axis=0) / np.sum(z, axis=0)
+        self._mu = np.sum(z * (v + ((1-v)/self._eta)) * X, axis=0) / np.sum(z * (v + ((1-v)/self._eta)), axis=0)
+        self._sigma = (1/np.sum(z, axis=0)) * np.sum(z * (v + ((1-v)/self._eta)) * (X - self._mu).dot((X - self._mu).T))
+
+        C = None  # (1/n) * np.sum(t * (X - self._mu), axis=0)
+        q = None  # [U, 0]  update in this step
+        a = None  # W^(1/2).dot(C).dot(W^(1/2))
+        b = None  # trace(a) - np.sum(a[:d], axis=0)
+
+    def _cm_step_2(self):
+        # maximize the likelyhood using eta
+        self._eta = None
+        return None
+
+    def fit(self, X, y):
+        pi = None
+        z = None
+        v = None
+        pass
+
 
 class ClassBalancedKmeans:
     __doc__ = '''
@@ -421,6 +526,8 @@ class ClusterBalancedPertuber(BarbePerturber):
         elif named_algorithm == 'Gaussian-Mixtures':
             # make twice as many clusters as classes
             return GaussianMixture(n_components=self._n_classes+1, n_init=10, **kwargs)
+        elif 'MixT' in named_algorithm:
+            return MixtWrapper(num_components=self._n_classes+1, scale=0.5)
         return None
 
     def _get_balancing_method(self, named_method, **kwargs):
@@ -543,6 +650,16 @@ class ClusterBalancedPertuber(BarbePerturber):
             #        print(f'Cluster: {c_label}, Class: {t_label} | {count_match} | {prop_balance}')
             #assert False
             # check if the row cluster is balanced
+        elif 'MixT' in self._named_clustering_algorithm:  # TODO: also try to separate and cluster based on proportions
+            clusters = self._clustering_algorithm.fit(enc_training_data)
+            row_cluster = self._clustering_algorithm.predict(enc_row)
+            # get each of these values from the clustering algorithm
+            self._means = self._clustering_algorithm.get_mean(row_cluster[0])
+            #self._max, self._min = self._calculate_range(enc_training_data)
+            self._covariance = self._clustering_algorithm.get_cov(row_cluster[0])
+            self._scale = np.diag(self._covariance)**(1/2)
+
+            self._fix_categorical_variance()
 
         # use only data of the same cluster as the input sample
         cluster_training_data = enc_training_data.loc[clusters == row_cluster]
@@ -556,12 +673,34 @@ class ClusterBalancedPertuber(BarbePerturber):
         self._covariance = self._calculate_covariance(enc_training_data)
         self._fix_categorical_variance()
 
+    def produce_perturbation(self, num_perturbations, data_row=None):
+        if self._named_clustering_algorithm == 'prop-MixT':
+            perturbations = None
+            enc_row = self._encoder.transform(data_row)
+            proportion = self._clustering_algorithm.predict_proba(enc_row)
+            for i in range(self._n_classes + 1):
+                # set each value to use for perturbations of each class
+                self._means = self._clustering_algorithm.get_mean(i)
+                self._covariance = self._clustering_algorithm.get_cov(i)
+                self._scale = np.diag(self._covariance) ** (1 / 2)
+                print("PROP: ", i, proportion)
+                self._fix_categorical_variance()
+
+                if perturbations is None:
+                    perturbations = super().produce_perturbation(int(num_perturbations*proportion[i][0]), data_row=data_row)
+                else:
+                    new_perts = super().produce_perturbation(int(num_perturbations*proportion[i][0]), data_row=data_row)
+                    perturbations = pd.concat([perturbations, new_perts], ignore_index=True)
+
+        return super().produce_perturbation(num_perturbations, data_row=data_row)
+
     def produce_balanced_perturbation(self, num_perturbations, bbmodel, data_row=None):
 
         if self._clustering_algorithm is not None:  # cluster if method given
             # learn clusters
             cluster_data = self._cluster_data(data_row, bbmodel)
-            self._set_distribution_metrics(cluster_data)
+            if self._named_clustering_algorithm != 'MixT':
+                self._set_distribution_metrics(cluster_data)
 
         # produce perturbations like original BARBE
         perturbed_data = self.produce_perturbation(num_perturbations, data_row=data_row)

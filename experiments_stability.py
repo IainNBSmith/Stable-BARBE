@@ -103,7 +103,8 @@ def single_repetition(jj, explainer_call=None,
         # makes an explainer object from whichever named method was given
 
         explainer = explainer_call(training_data=random_training_data,
-                                   categorical_features=categorical_features,
+                                   #categorical_features=categorical_features,
+                                   #input_categories=categorical_features,
                                    **selected_exp_settings)
 
         start = time.time()
@@ -405,7 +406,7 @@ else:
 
 perturbed_sample_splits = [(i, i+minimum_saved_unit_size if i+minimum_saved_unit_size < target_items else target_items) for i in range(0, int(target_items), minimum_saved_unit_size)]
 
-experiment_combinations = list(product([black_box_methods[0]], experiment_datasets, [explainer_setting_pairs[0]], [perturbed_sample_splits[0]]))
+experiment_combinations = list(product(black_box_methods, experiment_datasets, explainer_setting_pairs, perturbed_sample_splits))
 
 # avoid rerunning some experiments if the results are already there
 #experiment_combinations = check_results_exist(experiment_combinations)

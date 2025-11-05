@@ -29,11 +29,13 @@ def get_explainer_settings(explainer):
     if 'BARBE' in explainer:
         explainer_settings = []
         explainer_names = []
-        balancing_types = ['None', #]#,
+        balancing_types = ['under-sampling',
+                           'None',
                            'SMOTE',
-                           'under-sampling'
+
                            ]
-        clustering_types = ['Balanced-Clusters',
+        clustering_types = ['prop-MixT',
+                            'Balanced-Clusters',
                             'Gaussian-Mixtures',
                             'None'
                             ]
@@ -52,6 +54,7 @@ def get_explainer_settings(explainer):
                                    f'cm-{clustering_method}_'
                                    f'np-{1000}_'
                                    f'nb-{5}')
+            return explainer_settings, explainer_names
 
     else:
         explainer_settings = EXPLAINER_SETTINGS[explainer]
