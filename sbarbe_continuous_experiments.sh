@@ -4,8 +4,8 @@
 #SBATCH --cpus-per-task=28
 #SBATCH --mem-per-cpu=4G
 #SBATCH --time=24:00:00
-#SBATCH --output=sbarbe_continuous_experiments.out
-#SBATCH --error=sbarbe_continuous_experiments.err
+#SBATCH --output=sbarbe_continuous_experiments_bias.out
+#SBATCH --error=sbarbe_continuous_experiments_bias.err
 #SBATCH --account=def-zaiane
 #SBATCH --mail-user=ins@ualberta.ca
 #SBATCH --mail-type=ALL
@@ -16,4 +16,4 @@ source $SLURM_TMPDIR/env/bin/activate
 pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
 
-python -W ignore experiments_stability.py BARBE 50 run-experiments Wine Breast-Cancer Spam
+python -W ignore experiments_bias.py BARBE 50 run-experiments Wine Breast-Cancer Spam

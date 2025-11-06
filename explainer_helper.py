@@ -31,13 +31,11 @@ def get_explainer_settings(explainer):
         explainer_names = []
         balancing_types = ['under-sampling',
                            'None',
-                           'SMOTE',
-
+                           'SMOTE'
                            ]
-        clustering_types = ['prop-MixT',
-                            'Balanced-Clusters',
-                            'Gaussian-Mixtures',
-                            'None'
+        clustering_types = ['MixT',
+                            'prop-MixT',
+                            'None',
                             ]
         all_condition_groups = itertools.product(balancing_types, clustering_types)
         criterion_seen = list()
@@ -54,7 +52,6 @@ def get_explainer_settings(explainer):
                                    f'cm-{clustering_method}_'
                                    f'np-{1000}_'
                                    f'nb-{5}')
-            return explainer_settings, explainer_names
 
     else:
         explainer_settings = EXPLAINER_SETTINGS[explainer]

@@ -57,7 +57,7 @@ class MixtWrapper:
         X = X.to_numpy()
         self._model = mixt.TMM(X)
         init_params = self._model.init_params(**self._init_params_kwargs)
-        self._params = self._model.fit(init_params, "Newton-CG")[-1]
+        self._params = self._model.fit(init_params, "grad_descent")[-1]
 
         return self.predict(X)
 
@@ -527,7 +527,7 @@ class ClusterBalancedPertuber(BarbePerturber):
             # make twice as many clusters as classes
             return GaussianMixture(n_components=self._n_classes+1, n_init=10, **kwargs)
         elif 'MixT' in named_algorithm:
-            return MixtWrapper(num_components=self._n_classes+1, scale=0.5)
+            return MixtWrapper(num_components=self._n_classes+1, scale=1, constraint="VII")
         return None
 
     def _get_balancing_method(self, named_method, **kwargs):
