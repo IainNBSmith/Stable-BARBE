@@ -525,9 +525,9 @@ class ClusterBalancedPertuber(BarbePerturber):
             return ClassBalancedKmeans(k=self._n_classes+1, **kwargs)
         elif named_algorithm == 'Gaussian-Mixtures':
             # make twice as many clusters as classes
-            return GaussianMixture(n_components=self._n_classes+1, n_init=10, **kwargs)
+            return GaussianMixture(n_components=self._n_classes+1, covariance_type="full", n_init=10, **kwargs)
         elif 'MixT' in named_algorithm:
-            return MixtWrapper(num_components=self._n_classes+1, scale=1, constraint="VII")
+            return MixtWrapper(num_components=self._n_classes+1, scale=1, constraint="VVV")
         return None
 
     def _get_balancing_method(self, named_method, **kwargs):
@@ -683,7 +683,7 @@ class ClusterBalancedPertuber(BarbePerturber):
                 self._means = self._clustering_algorithm.get_mean(i)
                 self._covariance = self._clustering_algorithm.get_cov(i)
                 self._scale = np.diag(self._covariance) ** (1 / 2)
-                print("PROP: ", i, proportion)
+                #print("PROP: ", i, proportion)
                 self._fix_categorical_variance()
 
                 if perturbations is None:
