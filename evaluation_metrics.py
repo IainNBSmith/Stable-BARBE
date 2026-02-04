@@ -95,6 +95,33 @@ class StabilityMetrics:
             return -1
         return sum_terms / total_combs
 
+    def relative_input_stability(self, X, k, X_pert, epsilon=1e-6):
+        # for each explanation compare each value
+        #np.linalg.norm(x, ord=2)
+        X_dict = list()
+        for i in range(len(X)):
+            Xi_dict = dict()
+            for k in range(len(X[i])):
+                Xi_dict[X[i][k][0]] = X[i][k][1]
+            X_dict.append(Xi_dict)
+        max_ris = None
+        for i in range(len(X)):
+            for j in range(len(X)):
+                if i != j:
+                    operators = set(X_dict[i].keys()).union(set(X_dict[j].keys()))
+                    ei = np.array([X_dict[i][ops] if ops in X_dict[i] else 0 for ops in operators])
+                    ej = np.array([X_dict[j][ops] if ops in X_dict[j] else 0 for ops in operators])
+                    xi = self._encoder.transform(X_pert.iloc[i:(i+1)]).to_numpy()[0, :]
+                    xj = self._encoder.transform(X_pert.iloc[j:(j+1)]).to_numpy()[0, :]
+                    # Add epsilon for categorical values which may always be set to zero, this assumes no natural -1 values
+                    ris = np.linalg.norm((ei - ej)/(epsilon+ei), ord=2) / np.nanmax([np.linalg.norm((xi - xj)/(epsilon+xi), ord=2), epsilon])
+                    #print("RIS CALC: ", ei, ej, xi, xj, ris)
+                    if max_ris is None or ris > max_ris:
+                        max_ris = ris
+        if max_ris is None:
+            return -1
+        return np.log(max_ris)
+
     # Positional Jaccard-Index sum(0, n, |Intersection(Xa[k], Xb[k])|) / combs(n, 2)
     def position_jaccard_index(self, X, k):
         if len(X) == 0:
@@ -224,3 +251,211 @@ class StabilityMetrics:
             explanation_average_mase = -1
 
         return jc5, jcg, oo, rank_correlation, explanation_average_mase
+
+    def sum_of_scaled_distance(self, x, xc, wanted_class):
+        enc_start = self._encoder.transform(x).to_numpy().reshape((-1, 1)).flatten()
+        enc_end = self._encoder.transform(xc).to_numpy().reshape((-1, 1)).flatten()
+        #print("ENC START: ", enc_start)
+        enc_end = np.nan_to_num(enc_end)
+        #print("ENC END: ", enc_end)
+        return np.nansum(np.abs(enc_start - enc_end) / self._std)
+
+
+class CounterfactualMetrics:
+    def __init__(self, training_data, bbmodel):
+        # probability density function, standard deviations, function to make all features numeric
+        self._bbmodel = bbmodel
+        self._encoder = CategoricalEncoder()
+        training_data = self._encoder.fit_transform(training_data)
+        self._means = np.mean(training_data.to_numpy(), axis=0)
+        self._cov = np.cov(training_data.T)
+        self._std = np.std(training_data)
+
+        self._mad = median_abs_deviation(training_data.to_numpy(), axis=0)
+
+        self._categorical_features = self._encoder.get_categorical_features()
+        for i in range(len(training_data.columns)):
+            column_name = training_data.columns[i]
+            if len(np.unique(training_data[column_name])) <= 10 or self._mad[i] <= 1e-16:
+                self._categorical_features.append(column_name)
+        # print(self._categorical_features)
+        # print([len(np.unique(training_data[column_name])) for column_name in training_data.columns])
+        # print([np.unique(training_data[column_name]) for column_name in training_data.columns])
+        # assert False
+        # print(self._mad)
+        # print(np.median(training_data.to_numpy(), axis=0))
+        # print(training_data.to_numpy()[:, 0])
+
+    # ***************** METRICS FROM US ***************** #
+    # Density-Ratio pdf(X)/pdf(Xc)
+    def density_ratio(self, x, xc, wanted_class):
+        enc_start = self._encoder.transform(x)
+        enc_end = self._encoder.transform(xc)
+        # print(enc_start)
+        # print(enc_end)
+        # print(self._means)
+        # print(self._cov)
+        enc_end = np.nan_to_num(enc_end)
+        cdf_start = multivariate_normal.pdf(np.nan_to_num(enc_start), self._means, self._cov, allow_singular=True)
+        cdf_end = multivariate_normal.pdf(np.nan_to_num(enc_end), self._means, self._cov, allow_singular=True)
+        return np.log10(cdf_start / cdf_end)
+
+    # Sum-of-Scaled-Distances sum((X-Xc)/sigma)
+    def sum_of_scaled_distance(self, x, xc, wanted_class):
+        enc_start = self._encoder.transform(x).to_numpy()[0]
+        enc_end = self._encoder.transform(xc).to_numpy()[0]
+        # print(enc_start)
+        enc_end = np.nan_to_num(enc_end)
+        # print(enc_end)
+        return np.nansum(np.abs(enc_start - enc_end) / self._std)
+
+    # N-Counterfactual-Hits sum(f(Xc) =/= f(X))
+    def n_counter_hits(self, x, xc, wanted_class):
+        return -1
+
+    # **************** METRICS FROM BARBE *************** #
+    # Local-Fidelity sum(dist(X,Xt)*(f(Xt) = g(Xt)))/sum(dist(X,Xt))
+    def local_fidelity(self, x, training_data):
+        return -1
+
+    # Hit-Rate sum(f(X) = g(X))/|D|
+    def hit_rate(self, x, explainer):
+        bb_prediction = self._bbmodel.predict(x)[0]
+        # print(x)
+        exp_prediction = explainer.predict(x.to_dict('records'))[0]
+        if exp_prediction is None:
+            return -1
+        return int(str(bb_prediction) == str(exp_prediction))
+
+    # **************** METRICS FROM DiCE **************** #
+    # %Valid-CF/Counterfactual Hit-Rate sum(f(Xc) =/= f(X))/|D|
+    def counter_hit_rate(self, x, xc, wanted_class):
+        return int(str(self._bbmodel.predict(xc)[0]) == str(wanted_class))
+
+    def _continuous_distance(self, x, xc):
+        encoded_x = self._encoder.transform(x).to_numpy()[0]
+        encoded_xc = self._encoder.transform(xc).to_numpy()[0]
+        cat_inds = self._encoder.get_categorical_indices()
+        col_names = self._encoder.transform(x).columns
+
+        total_cont_inds = 0
+        sum_measure = 0
+
+        for i in range(len(encoded_x)):
+            if i not in cat_inds and col_names[i] not in self._categorical_features:
+                sum_measure += np.abs(encoded_x[i] - encoded_xc[i]) / self._mad[i]
+                total_cont_inds += 1
+
+        if total_cont_inds == 0:
+            return -1
+
+        return sum_measure / total_cont_inds
+
+    def _categorical_distance(self, x, xc):
+        cat_feats = self._categorical_features
+        sum_measure = 0
+        n_cat = 0
+        for col_name in x.columns:
+            if col_name in self._categorical_features:
+                sum_measure += int(x[col_name].values[0] != xc[col_name].values[0])
+                n_cat += 1
+        if n_cat == 0:
+            return -1
+        return sum_measure / len(cat_feats)
+
+    # Continuous-Proximity sum(dist_cont(Xc, X))/k
+    def continuous_proximity(self, x, xc, wanted_class):
+        return self._continuous_distance(x, xc)
+
+    # Categorical-Proximity sum(dist_cat(Xc, X))/k
+    def categorical_proximity(self, x, xc, wanted_class):
+        return self._categorical_distance(x, xc)
+
+    # TODO: figure out why categorical is not working properly
+    # Diversity sum(sum(dist(Xci, Xcj)))/combinations(k, 2)
+    def cpp_diversity_continuous(self, Xc):
+        ctf_matrix = np.zeros(shape=(len(Xc), len(Xc)))
+        for i in range(len(Xc)):
+            for j in range(len(Xc)):
+                continuous_distance = self._continuous_distance(Xc[i], Xc[j])
+                if continuous_distance == -1:
+                    return -1
+                ctf_matrix[i, j] = 1 / (1 + continuous_distance)
+
+                if i == j:
+                    ctf_matrix[i, j] += numpy.random.uniform(low=-1e-8, high=1e-8)
+
+        return np.linalg.det(ctf_matrix)
+
+    def cpp_diversity_categorical(self, Xc):
+        cat_feats = self._categorical_features
+        if len(cat_feats) == 0:
+            return -1
+        ctf_matrix = np.zeros(shape=(len(Xc), len(Xc)))
+        for i in range(len(Xc)):
+            for j in range(len(Xc)):
+                ctf_matrix[i, j] = 1 / (1 + self._categorical_distance(Xc[i], Xc[j]))
+                if i == j:
+                    ctf_matrix[i, j] += numpy.random.uniform(low=-1e-8, high=1e-8)
+        return np.linalg.det(ctf_matrix)
+
+    def diversity_continuous(self, Xc):
+        total_dist = 0
+        total_cf_combs = 0
+
+        for i in range(len(Xc)):
+            for j in range(i + 1, len(Xc)):
+                cont_distance = self._continuous_distance(Xc[i], Xc[j])
+                if cont_distance == -1:
+                    return -1
+
+                total_dist += cont_distance
+                total_cf_combs += 1
+
+        if total_cf_combs == 0:
+            return -1
+
+        return total_dist / total_cf_combs
+
+    def cpp_diversity_our_metric(self, Xc):
+        cat_feats = self._categorical_features
+        ctf_matrix = np.zeros(shape=(len(Xc), len(Xc)))
+        for i in range(len(Xc)):
+            for j in range(len(Xc)):
+                ctf_matrix[i, j] = 1 / (1 + (self.sum_of_scaled_distance(Xc[i], Xc[j], None) / len(Xc[i])))
+                if i == j:
+                    ctf_matrix[i, j] += numpy.random.uniform(low=-1e-8, high=1e-8)
+        return np.linalg.det(ctf_matrix)
+
+    def diversity_our_metric(self, Xc):
+        total_dist = 0
+        total_cf_combs = 0
+        for i in range(len(Xc)):
+            for j in range(i + 1, len(Xc)):
+                total_dist += self.sum_of_scaled_distance(Xc[i], Xc[j], None) / len(Xc[i])
+                total_cf_combs += 1
+        if total_cf_combs == 0:
+            return -1
+        return total_dist / total_cf_combs
+
+    def diversity_categorical(self, Xc):
+        cat_feats = self._categorical_features
+        if len(cat_feats) == 0:
+            return -1
+        total_dist = 0
+        total_cf_combs = 0
+        for i in range(len(Xc)):
+            for j in range(i + 1, len(Xc)):
+                total_dist += self._categorical_distance(Xc[i], Xc[j])
+                total_cf_combs += 1
+
+        if total_cf_combs == 0:
+            return -1
+        return total_dist / total_cf_combs
+
+    # **************** METRICS FROM EECE **************** #
+    # TODO: ??? maybe none focuses mostly on timing and strange distance metrics
+
+    # **************** METRICS FROM LORE **************** #
+    # TODO: ??? maybe none focuses on coverage of the counterfactual rule and c-hit
+

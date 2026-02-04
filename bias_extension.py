@@ -64,6 +64,8 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
             for rule in counterfactuals[1][i]:
                 rule_number += 1
                 running_tally += 1
+                for col in col_names:
+                    formatted_rules.loc[running_tally, col] = ''
                 for key in extra_details.keys():
                     formatted_rules.loc[running_tally, key] = extra_details[key]
 
@@ -75,7 +77,7 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
                     start = specific_item.find("'")
                     end = specific_item.find("'", start+1)
                     item_column = specific_item[(start+1):end]
-                    formatted_rules.loc[running_tally, item_column] = specific_item
+                    formatted_rules.loc[running_tally, item_column] += specific_item
         print("FORMATTED RULES: ", formatted_rules)
         return formatted_rules
 

@@ -12,7 +12,7 @@ imblearn~=0.0
 ucimlrepo~=0.0.7
 dill~=0.4.0
 matplotlib~=3.9.0
-./barbe-package/barbe-0.1.7.tar.gz
+./barbe-package/barbe-0.1.8.tar.gz
 tqdm~=4.67.1
 
 setuptools~=65.5.0

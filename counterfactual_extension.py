@@ -28,6 +28,7 @@ TODO: study the impacts of the number of perturbations
 '''
 
 import barbe.explainer
+import pandas as pd
 import numpy as np
 import re
 from collections import defaultdict
@@ -50,8 +51,9 @@ class RuleGuidedCounterfactual:
                 | Default: True
             '''
 
-    def __init__(self, rule_selection_criteria='surrogate-criterion', average_criteria_on_features='False',
-                 tuning='never', end_condition='both', rule_reuse='drop-first', feat_scales=None):
+    def __init__(self, rule_selection_criteria='surrogate-criterion', average_criteria_on_features=True,
+                 tuning='condition-based', end_condition='both', rule_reuse='drop-all', feat_scales=None,
+                 distance_calculator=None):
         self._tuning_granularity = 10
         self._simple_distance = None  # want to break if still used
 
@@ -76,6 +78,26 @@ class RuleGuidedCounterfactual:
         #                  binned         category
         self._position_key = None
         self._original_data = None
+
+        self._distance_calculator = distance_calculator
+        # used in optimization
+        self._lambda_distance = 1
+        self._lambda_diversity = 0.5
+
+    def _calculate_optimization_metric(self, current_counterfactual, original_sample, found_counterfactuals):
+        if current_counterfactual is None:
+            return None
+        distance = self._calculate_distance(current_counterfactual, original_sample)
+        diversity = np.sum([self._calculate_distance(f_counter, original_sample)
+                            for f_counter in found_counterfactuals])
+        return (self._lambda_distance * distance) - ((self._lambda_diversity/len(found_counterfactuals)) * diversity)
+
+    def _calculate_distance(self, new_data, old_data):
+        distance = 0
+        if self._distance_calculator is not None:
+            # sum_of_scaled_distance in evaluation_metrics
+            distance = self._distance_calculator.sum_of_scaled_distance(new_data, old_data, None)
+        return distance
 
     def _calculate_distance_matrix(self):
         self._distance_matrix = self._position_key
@@ -111,8 +133,16 @@ class RuleGuidedCounterfactual:
     def _get_rule_check(self, rule, data_enc, check_type='applicable'):
         rule_enc = rule[0]
         #rule_enc = rule_enc[:(len(rule_enc)//2)] | rule_enc[(len(rule_enc)//2):]
+        data_enc = data_enc.copy().reshape((1, -1))[0][:len(rule_enc)]
+        #print(rule_enc)
+        #print(data_enc)
+        #print("CHECK LEFT: ", np.sum(rule_enc & data_enc))
+        #print("CHECK RIGHT: ", np.sum([np.any(rule_enc[np.array(self._feature_map[:len(rule_enc)]) == i] == 1) for i in range(1, np.max(self._feature_map)+1)]))
+        #print(rule_enc[self._feature_map == 1])
+        #print(self._feature_map)
+        print(np.any(rule_enc[self._feature_map == 1] == 1))
         if check_type == 'applicable':
-            return np.sum(rule_enc & data_enc) == np.sum(rule_enc)
+            return np.sum(rule_enc & data_enc) == np.sum([np.any(rule_enc[np.array(self._feature_map[:len(rule_enc)]) == i] == 1) for i in range(1, np.max(self._feature_map)+1)])
         elif check_type == 'number':
             return np.sum(rule_enc & data_enc)
         elif check_type == 'near-app':
@@ -174,7 +204,7 @@ class RuleGuidedCounterfactual:
         self._explainer_interpreted_names = self._explainer._perturber.get_encoded_feature_names()
         self._importance_counterfactuals = importance_counterfactuals
         self._ac_surrogate = explainer.get_surrogate_model()
-        rules = self._ac_surrogate.get_all_rules(raw_rules=True)
+        rules = self._ac_surrogate.get_all_rules(raw_rules=True, negation_as_or=True)
 
         self._feature_scales = feat_scales
         self._rule_classes = self._split_sort_classes(rules)
@@ -203,10 +233,6 @@ class RuleGuidedCounterfactual:
 
         return applicable_rules
 
-    def _calculate_distance(self, new_data, old_data):
-        distance = 0
-        return distance
-
     def _get_rule_confidence(self, rule):
         return rule[3]
 
@@ -234,7 +260,6 @@ class RuleGuidedCounterfactual:
         return highest_class
 
     def _get_feature_mask(self, single_rule_index):
-        # IAIN NEW
         #if single_rule_index >= len(self._feature_map):
         #    single_rule_index = single_rule_index - len(self._feature_map)
 
@@ -320,10 +345,6 @@ class RuleGuidedCounterfactual:
 
         return impact_dict
 
-    def get_rule_heuristic(self, rule):
-        # check for hrs=1, 2, 3 and give the relevant heuristic...
-        pass
-
     def _naive_replacement_all_impact(self, data_row, best_item, applicable_rules, highest_class, new_class):
         current_unlisted_features = list()
         rule_mask = self._get_feature_mask(best_item)
@@ -408,8 +429,8 @@ class RuleGuidedCounterfactual:
 
             for single_rule_index in rule_index:
                 # TODO: make this check the order of the change
-                if np.any([rule_index != used_index[0] for used_index, _ in rule_changes]):
-                    pass
+                #if np.any([rule_index != used_index[0] for used_index, _ in rule_changes]):
+                #    pass
                     #print('OVERLAPPING CHANGES')
                     #print([rule_index != used_index[0] for used_index, _ in rule_changes])
                     #print(single_rule_index)
@@ -459,12 +480,19 @@ class RuleGuidedCounterfactual:
                 #print(feature_names)
                 #print(feature_order)
                 mask = self._get_feature_mask(ii)
-                if not np.any(rule[0] & mask & data_row):  # none of the features indicated apply (so it must be changed)
+                if len(mask.shape) > 1:
+                    if mask.shape[0] == 1:
+                        mask = mask.reshape((-1,1))
+                if len(data_row.shape) > 1:
+                    if data_row.shape[0] == 1:
+                        data_row = data_row.reshape((-1,1))
+                if not np.any(rule[0] & mask[:len(rule[0])] & data_row[:len(rule[0])]):  # none of the features indicated apply (so it must be changed)
                     return True
 
         return False  # nothing found that breaks rule of not changing the value
 
     def _find_replacement_rule(self, data_row, applicable_rules, highest_class, new_class, rule_changes,
+                               current_sample_rules,
                                selection_approach='naive', restricted_features=None):
         if restricted_features is None:
             restricted_features = []
@@ -477,7 +505,8 @@ class RuleGuidedCounterfactual:
         # look for rules until a valid option is found
         while ((any([str(current_check) == str(app) for app in applicable_rules[new_class]])
                or any([str(current_check) == str(used) for used in rule_changes]) or
-               self._rule_restricted(current_check, data_row, restricted_features)) and
+               self._rule_restricted(current_check, data_row, restricted_features) or
+                not self._check_overlap(current_check, current_sample_rules)) and
                (
                 i < len(self._rule_classes[new_class])
                )):
@@ -524,18 +553,19 @@ class RuleGuidedCounterfactual:
                     # check relationship
                     if other_feat != feat:
                         correlation = self._get_feature_correlation(feat, other_feat)
-                        correlation = correlation[0]
-                        next_options[other_feat] = current_options_tuning[other_feat][int(i*abs(correlation)//1):
-                                                                                      int((i + abs(correlation) *
-                                                                                       len(current_options_tuning[other_feat]) *
-                                                                                       (1 - (i - (i % 2) + 1) /
-                                                                                        len(current_options_tuning[feat])) +
-                                                                                       1)//1)].copy()
-                        if correlation < 0:
-                            for j in range(1, len(next_options[other_feat]), 2):
-                                prev_val = next_options[other_feat][j - 1]
-                                next_options[other_feat][j - 1] = next_options[other_feat][j]
-                                next_options[other_feat][j] = prev_val
+                        if len(correlation) > 0:
+                            correlation = correlation[0]
+                            next_options[other_feat] = current_options_tuning[other_feat][int(i*abs(correlation)//1):
+                                                                                          int((i + abs(correlation) *
+                                                                                           len(current_options_tuning[other_feat]) *
+                                                                                           (1 - (i - (i % 2) + 1) /
+                                                                                            len(current_options_tuning[feat])) +
+                                                                                           1)//1)].copy()
+                            if correlation < 0:
+                                for j in range(1, len(next_options[other_feat]), 2):
+                                    prev_val = next_options[other_feat][j - 1]
+                                    next_options[other_feat][j - 1] = next_options[other_feat][j]
+                                    next_options[other_feat][j] = prev_val
 
                 current_running_modifications[feat] = current_options_tuning[feat][i]
                 next_source_ops = n_source_ops
@@ -549,13 +579,50 @@ class RuleGuidedCounterfactual:
 
         return None
 
+    def _check_overlap(self, new_rule, current_rules):
+        # NEW: used to check if the new rule is valid. Returns false if a condition cannot be simultaneously
+        #  met by all the rules to be used.
+        #print("OVERLAP CHECK:", current_rules, "| NEW:", new_rule)
+        current_feature = self._feature_map[0]
+        at_least_one_value = False
+        all_none = True
+        current_rules = current_rules.copy()
+        current_rules.append(new_rule)
+        for ind in range(len(new_rule)):
+            to_set_value = None
+            if current_feature != self._feature_map[ind]:
+                current_feature = self._feature_map[ind]
+                if not all_none and not at_least_one_value:
+                    print("CHECK FALSE")
+                    return False
+                at_least_one_value = False
+                all_none = True
+            for rule_change in current_rules:
+                if rule_change[0][ind] is not None and rule_change[0][ind] == 0:
+                    to_set_value = 0
+                elif to_set_value is None and rule_change[0][ind] == 1:
+                    to_set_value = 1
+
+            if to_set_value is not None and to_set_value != 0:
+                all_none = False
+            if to_set_value == 1:
+                at_least_one_value = True
+
+        if not all_none and not at_least_one_value:
+            #print("CHECK FALSE")
+            return False
+        #print("CHECK TRUE")
+        return True
+
     def _tune_rule_change(self, enc_data, rule_change_list, changed_features,
                           prev_adjustments=None, bbmodel=None, wanted_class=None,
-                          final_tuning=False, original_data=None):
+                          final_tuning=False, original_data=None, current_counterfactuals=None):
         self._feature_scales = self._explainer._perturber.get_scale()
         original_columns = self._original_data.columns
         changed_features = [original_columns[int(feat[1:])] for feat in changed_features]
         decoded_modification = self._ac_surrogate._decode(enc_data, as_pd=True)
+        if current_counterfactuals is None:
+            current_counterfactuals = list()
         #print(changed_features)
         #print(self._original_data.columns)
         # get the encoded data into its regular form
@@ -570,10 +637,11 @@ class RuleGuidedCounterfactual:
         if ((self._tuning == 'condition-based' and self._end_condition == 'black-box' and not final_tuning) or
                 (self._tuning == 'condition-based' and self._end_condition != 'black-box' and final_tuning)):
             if adjustments is not None:
+                #print("CHANGED FEATURES CHECK:", changed_features)
                 for feat in adjustments.columns:
                     if feat not in changed_features:
-                        decoded_data[feat] = adjustments[feat]
-            # find the other ends of the brackets
+                        decoded_data[feat] = adjustments[feat].values[0]
+            # find the other ends of the range
             enc_data_lower_bracket = enc_data.copy()[0]
             enc_data_higher_bracket = enc_data.copy()[0]
             for i in range(len(enc_data[0])):
@@ -585,8 +653,8 @@ class RuleGuidedCounterfactual:
                         enc_data_higher_bracket[i] = 0
                         enc_data_higher_bracket[i + 1] = 1
 
-            data_lower_brackets = self._ac_surrogate._decode([enc_data_lower_bracket], as_pd=True)
-            data_higher_brackets = self._ac_surrogate._decode([enc_data_higher_bracket], as_pd=True)
+            data_lower_brackets = self._ac_surrogate._decode(np.array([enc_data_lower_bracket]), as_pd=True)
+            data_higher_brackets = self._ac_surrogate._decode(np.array([enc_data_higher_bracket]), as_pd=True)
 
             #print(self._feature_map)
             #print(data_lower_brackets)
@@ -594,50 +662,124 @@ class RuleGuidedCounterfactual:
 
             #print("RULE CHANGE: ", rule_change_list)
             #print("ORIGINAL ENCODING: ", enc_data)
+            current_options_tuning = dict()
+            possible_rule = list()
+            # get all agreeing positions of the rules
+            if isinstance(rule_change_list[0], tuple):
+                rule_change_list = [rule[0] for rule in rule_change_list]
+
+            for ind in range(len(rule_change_list[0])):
+                to_set_value = None
+                #print("TUNING CHANGES: ", rule_change_list)
+                for rule_change in rule_change_list:
+                    if rule_change[ind] is not None and rule_change[ind] == 0:
+                        to_set_value = 0
+                    elif to_set_value is None and rule_change[ind] == 1:
+                        to_set_value = 1
+                possible_rule.append(to_set_value)
+
+            # replace the list with the single full covering rule and solve for that
+            rule_change_list = [np.array(possible_rule)]
             for rule_change in rule_change_list:
-                current_options_tuning = dict()
                 #print(rule_change[0])
-                for ind in np.where(rule_change[0] == 1)[0]:  # modify the rule for each feature...
+                for ind in np.where(rule_change == 1)[0]:  # modify the rule for each feature...
                     #print(ind)
                     #print(enc_data[0][ind])
                     if enc_data[0][ind] == 1:  # check that the position of the rule is still used
-                        feature_name = data_lower_brackets.columns[self._feature_map[ind] - 1]
+                        feature_name = data_lower_brackets.columns[self._ac_surrogate._new_feature_order[self._feature_map[ind] - 1]]
                         # checks that the feature is not categorical
-                        if feature_name in self._explainer_interpreted_names:
+                        if feature_name in self._explainer_interpreted_names and feature_name:
+                            # add to a pre-options list the overlapping part of the ranges
+                            # read the cut points as start, end, start, end, etc...
                             #print(feature_name)
                             low_value = data_lower_brackets[feature_name].values[0]
                             high_value = data_higher_brackets[feature_name].values[0]
+
                             low_value += (high_value - low_value) / 5
                             high_value -= (high_value - low_value) / 5
-                            feat_comparison = low_value if np.argmin([abs(low_value - self._original_data[feature_name]),
-                                                                      abs(high_value - self._original_data[feature_name])]) == 0 \
-                                else high_value
 
+                            cut_points = [low_value, high_value]
+                            # place new boundaries at the high and low ends of the previously used points
+                            for prev_used in current_counterfactuals:
+                                if (prev_used[feature_name].values[0] != self._original_data[feature_name].values[0] and
+                                        (low_value < prev_used[feature_name].values[0] < high_value)):
+                                    cut_points.append(prev_used[feature_name].values[0])
+                            cut_points = sorted(cut_points)
                             # get the feature's scale from BARBE
                             # TODO: just found this error which needs to be fixed and reran (originally was just high-value which would shoot past our value)
                             #  TODO: for counterfactuals the function should be: x - 3sigma(x-p)phi(x-p) - sigma(x-a)phi(x-a) - sigma(x-b)phi(x-b) - (1/2)sigma(x-(a+b)/2)phi(x-(a+b)/2)
-                            points_to_check = [low_value + ((high_value-low_value)*i/self._tuning_granularity) for i in range(0, self._tuning_granularity+1)]
-                            #print(self._explainer_interpreted_names)
-                            relative_scale_ind = np.where(np.array(self._explainer_interpreted_names) == feature_name)
-                            mu_val = self._original_data[feature_name].values[0]
-                            sig_val = self._feature_scales[relative_scale_ind][0]**2
-                            def phi(x, mu=mu_val, sigma=sig_val):
-                                return (1/(sigma*np.sqrt(2*np.pi)))*np.exp(-(1/2)*(((x-mu)/sigma)**2))
-                            # put the point closer to the average, when the original value is outside within a range put the values closer to that side
-                            #print("START: ", points_to_check)
-                            points_to_check = [point -
-                                               (point-mu_val)*(phi(point)**((sig_val*abs(point-mu_val)**2)/(abs(high_value-low_value)**2)))*(phi(high_value-sig_val)**((sig_val*abs((high_value-sig_val)-mu_val)**2)/(2*(abs(high_value-low_value))**2)))*(phi(mu_val, mu=low_value+sig_val)**((sig_val*abs(mu_val-(low_value+sig_val))**2)/(2*(abs(high_value-low_value))**2))) -
-                                               (point-high_value)*(phi(point, mu=high_value)**((sig_val*abs(point-high_value)**2)/(2*(abs(high_value-low_value)**2))))*(phi(high_value+sig_val)**((sig_val*(abs((high_value+sig_val)-mu_val)**2))/(abs(high_value-low_value+2*sig_val)**2))) -
-                                               (point-low_value)*(phi(point, mu=low_value)**((sig_val*abs(point-low_value)**2)/(2*(abs(high_value-low_value)**2))))*(phi(low_value-sig_val)**((sig_val*(abs((low_value-sig_val)-mu_val)**2))/(abs(high_value-low_value+2*sig_val)**2)))# by the fraction of nearness
-                                               for point in points_to_check]
+                            all_points = list()
+                            i = 0
+                            while i < (len(cut_points) - 1):
+                                points_to_check = [low_value + ((high_value - low_value) * i / (self._tuning_granularity//(len(cut_points)-1)))
+                                                   for i in range(0, int((self._tuning_granularity + 1)//(len(cut_points)-1)))]
+                                high_value = cut_points[i+1]
+                                low_value = cut_points[i]
+
+                                # move bounds in a bit
+                                low_value += (high_value - low_value) / 5
+                                high_value -= (high_value - low_value) / 5
+
+                                relative_scale_ind = np.where(np.array(self._explainer_interpreted_names) == feature_name)
+                                mu_val = self._original_data[feature_name].values[0]
+                                sig_val = self._feature_scales[relative_scale_ind][0]**2
+                                def phi(x, mu=mu_val, sigma=sig_val):
+                                    return (1/(sigma*np.sqrt(2*np.pi)))*np.exp(-(1/2)*(((x-mu)/sigma)**2))
+                                # put the point closer to the average, when the original value is outside within a range put the values closer to that side
+                                #print("START: ", points_to_check)
+                                # TODO: reduce the initial points about the current existing counterfactuals
+                                #  At the end sort the final in rule counterfactuals by the diversity (put after alternate rules)
+                                points_to_check = [point -
+                                                   (point-mu_val)*(phi(point)**((sig_val*abs(point-mu_val)**2)/(abs(high_value-low_value)**2)))*(phi(high_value-sig_val)**((sig_val*abs((high_value-sig_val)-mu_val)**2)/(2*(abs(high_value-low_value))**2)))*(phi(mu_val, mu=low_value+sig_val)**((sig_val*abs(mu_val-(low_value+sig_val))**2)/(2*(abs(high_value-low_value))**2))) -
+                                                   (point-high_value)*(phi(point, mu=high_value)**((sig_val*abs(point-high_value)**2)/(2*(abs(high_value-low_value)**2))))*(phi(high_value+sig_val)**((sig_val*(abs((high_value+sig_val)-mu_val)**2))/(abs(high_value-low_value+2*sig_val)**2))) -
+                                                   (point-low_value)*(phi(point, mu=low_value)**((sig_val*abs(point-low_value)**2)/(2*(abs(high_value-low_value)**2))))*(phi(low_value-sig_val)**((sig_val*(abs((low_value-sig_val)-mu_val)**2))/(abs(high_value-low_value+2*sig_val)**2)))# by the fraction of nearness
+                                                   for point in points_to_check]
+                                all_points.extend(points_to_check)
+                                i += 1
                             # start each based on how close they are to the data we are using
                             #print("END: ", points_to_check)
                             #print("REF: ", mu_val)
-                            points_to_check = sorted(points_to_check, key=lambda x: abs(x - decoded_data[feature_name].values[0]))
                             #print(points_to_check)
-                            current_options_tuning[feature_name] = points_to_check
+                            if feature_name not in current_options_tuning.keys():
+                                current_options_tuning[feature_name] = all_points
+                            else:
+                                current_options_tuning[feature_name].append(all_points)
 
-                adjustments = self._recursive_optimization(current_options_tuning, bbmodel, wanted_class, decoded_data.copy())
+                        else:
+                            # add categorical features if the one used is negation
+                            ind_rel_pos = int(ind - np.argwhere(np.array(self._feature_map) == self._feature_map[ind])[0][0])
+                            #print("CATEGORICAL VALUES: ", self._ac_surrogate._categorical_features)
+                            #print(self._feature_map)
+                            #print(ind)
+                            #print(np.argwhere(np.array(self._feature_map) == self._feature_map[ind]))
+                            #print(ind_rel_pos)
+                            #print(self._ac_surrogate._new_feature_order[self._feature_map[ind]-1])
+                            #print(self._ac_surrogate._new_feature_order)
+                            possible_value = self._ac_surrogate._categorical_features[self._ac_surrogate._new_feature_order[self._feature_map[ind]-1]][ind_rel_pos]
+                            if possible_value not in [prev_used[feature_name].values[0] for prev_used in current_counterfactuals]:
+                                if feature_name not in current_options_tuning.keys():
+                                    current_options_tuning[feature_name] = list()
+                                current_options_tuning[feature_name].append(possible_value)
+
+            for feature_name in current_options_tuning.keys():
+                if feature_name in self._explainer_interpreted_names:
+                    relative_scale_ind = np.where(np.array(self._explainer_interpreted_names) == feature_name)
+                    mu_val = self._original_data[feature_name].values[0]
+                    sig_val = self._feature_scales[relative_scale_ind][0] ** 2
+                    if len(current_counterfactuals) > 0:
+                        distance_function = lambda x: (abs(x - decoded_data[feature_name].values[0]) / sig_val -
+                                                       ((0.5 / len(current_counterfactuals)) *
+                                                        np.sum([(abs(x -
+                                                                     prev_used[feature_name].values[0])) / sig_val
+                                                                for prev_used in current_counterfactuals])))
+                    else:
+                        distance_function = lambda x: abs(x - decoded_data[feature_name].values[0]) / sig_val
+                    current_options_tuning[feature_name] = sorted(current_options_tuning[feature_name], key=distance_function)[:int(self._tuning_granularity)]
+
+            #print("CURRENT OPTIONS: ", current_options_tuning)
+            if len(current_options_tuning.items()) == 0:
+                return None
+            adjustments = self._recursive_optimization(current_options_tuning, bbmodel, wanted_class, decoded_data.copy())
                 # print(decoded_data.values)
                 # print(tuned_change.values)
         if adjustments is None:
@@ -645,11 +787,90 @@ class RuleGuidedCounterfactual:
             if decoded_data is None:
                 adjustments = decoded_modification
             else:
-                adjustments = decoded_modification
+                adjustments = decoded_data
         if ((self._tuning == 'condition-based' and self._end_condition == 'black-box' and not final_tuning) or
                 (self._tuning == 'condition-based' and self._end_condition != 'black-box' and final_tuning)):
             return adjustments
         return None
+
+    def _select_within_rules(self, enc_data, rule_change_list, changed_features, current_counterfactuals,
+                             prev_adjustments=None, bbmodel=None, wanted_class=None,
+                             final_tuning=False, original_data=None):
+        # TODO: select another counterfactual within the existing rules that is the best distance from
+        #  the existing counterfactual (highest diversity)
+        # get the first two rule list (if available)
+        # get a distinct counterfactual from each
+        # keep the best counterfactuals, keep producing from the best rules until they are worse
+        # ie. 1^ to 1 -> 2^ to 1 -> 3 to 1^ -> 3 to 2 ...
+        # next rule once the second is better
+        new_counterfactuals = list()
+        new_rules = list()
+        i = 1
+        change_list_flat_tune = [rule_change[0] for rule_change in rule_change_list[i-1]]
+        counter_1 = self._tune_rule_change(enc_data, change_list_flat_tune, changed_features,
+                                           current_counterfactuals=current_counterfactuals,
+                                           prev_adjustments=self._original_data.copy(),
+                                           final_tuning=True,
+                                           bbmodel=bbmodel,
+                                           wanted_class=wanted_class)
+        distance_1 = self._calculate_optimization_metric(counter_1, self._original_data.copy(),
+                                                         current_counterfactuals + new_counterfactuals)
+        rules_1 = rule_change_list[i - 1]
+        while (len(new_counterfactuals) + len(current_counterfactuals)) < 5 and distance_1 is not None:
+            distance_2 = None
+            if len(rule_change_list) > i:
+                change_list_flat_tune = [rule_change[0] for rule_change in rule_change_list[i - 1]]
+                counter_2 = self._tune_rule_change(enc_data, change_list_flat_tune, changed_features,
+                                                   current_counterfactuals=current_counterfactuals,
+                                                   final_tuning=True,
+                                                   prev_adjustments=self._original_data.copy(),
+                                           bbmodel=bbmodel,
+                                           wanted_class=wanted_class)
+                distance_2 = self._calculate_optimization_metric(counter_2, self._original_data.copy(),
+                                                                 current_counterfactuals + new_counterfactuals)
+                rules_2 = rule_change_list[i]
+
+            if distance_2 is not None:
+                if distance_1 < distance_2:
+                    new_counterfactuals.append(counter_1)
+                    new_rules.append(rules_1)
+                    change_list_flat_tune = [rule_change[0] for rule_change in rule_change_list[i - 1]]
+                    counter_1 = self._tune_rule_change(enc_data, change_list_flat_tune, changed_features,
+                                                       current_counterfactuals=current_counterfactuals,
+                                                       final_tuning=True,
+                                                       prev_adjustments=self._original_data.copy(),
+                                           bbmodel=bbmodel,
+                                           wanted_class=wanted_class)
+                    distance_1 = self._calculate_optimization_metric(counter_1, self._original_data.copy(),
+                                                                     current_counterfactuals + new_counterfactuals)
+                else:
+                    i += 1
+                    new_counterfactuals.append(counter_2)
+                    new_rules.append(rules_2)
+                    change_list_flat_tune = [rule_change[0] for rule_change in rule_change_list[i - 1]]
+                    counter_1 = self._tune_rule_change(enc_data, change_list_flat_tune, changed_features,
+                                                       current_counterfactuals=current_counterfactuals,
+                                                       final_tuning=True,
+                                                       prev_adjustments=self._original_data.copy(),
+                                           bbmodel=bbmodel,
+                                           wanted_class=wanted_class)
+                    distance_1 = self._calculate_optimization_metric(counter_1, self._original_data.copy(),
+                                                                     current_counterfactuals + new_counterfactuals)
+                    rules_1 = rules_2
+            else:
+                new_counterfactuals.append(counter_1)
+                new_rules.append(rules_1)
+                change_list_flat_tune = [rule_change[0] for rule_change in rule_change_list[i - 1]]
+                counter_1 = self._tune_rule_change(enc_data, change_list_flat_tune, changed_features,
+                                                   current_counterfactuals=current_counterfactuals +
+                                                                           new_counterfactuals,
+                                                   prev_adjustments=self._original_data.copy(),
+                                           bbmodel=bbmodel,
+                                           wanted_class=wanted_class)
+                distance_1 = self._calculate_optimization_metric(counter_1, self._original_data.copy(),
+                                                                 current_counterfactuals + new_counterfactuals)
+
+        return new_counterfactuals, new_rules
 
     def _apply_rule_change(self, enc_data, rule_change, adjustments=None, bbmodel=None, wanted_class=None):
         # TODO: add a check for the adjustment time and the current end criterion
@@ -659,46 +880,51 @@ class RuleGuidedCounterfactual:
         modified_index = list()
 
         #print("START REAL TUNING: ", self._ac_surrogate._decode(enc_data, as_pd=True).values)
+        applied_positions = list()
         for ind in np.where(rule_change[0] == 1)[0]:
             # find the features being changed
-            mask_index = self._get_feature_mask(ind)
-            #print("SHOULD I APPLY?")
-            #print(ind)
-            #print(mask_index)
-            #print(np.argwhere(enc_data[0, mask_index] == 1)[0])
-            #print(np.argwhere(enc_data[0, mask_index] == 1)[0] + np.where(mask_index)[0][0])
-            prev_ind = np.argwhere(enc_data[0, mask_index] == 1)[0][0] + np.where(mask_index)[0][0]
+            if self._feature_map[ind] not in applied_positions:
+                applied_positions.append(self._feature_map[ind])
+                mask_index = self._get_feature_mask(ind)
+                #print("SHOULD I APPLY?")
+                #print(ind)
+                #print(mask_index)
+                #print(np.argwhere(enc_data[0, mask_index] == 1)[0])
+                #print(np.argwhere(enc_data[0, mask_index] == 1)[0] + np.where(mask_index)[0][0])
+                prev_ind = np.argwhere(enc_data[0, mask_index] == 1)[0][0] + np.where(mask_index)[0][0]
 
-            if ind % self._ac_surrogate.get_negation_index() != prev_ind:
-                if str(mask_index) not in mask_group_change:
-                    mask_group_change.append(str(mask_index))
-                    enc_data[:, mask_index] = 0
-                    if ind >= self._ac_surrogate.get_negation_index():
-                        if mask_index[prev_ind + 1] and rule_change[0][prev_ind + 1] == 0:
-                            new_ind = prev_ind + 1
-                        elif mask_index[prev_ind - 1] and rule_change[0][prev_ind - 1] == 0:
-                            new_ind = prev_ind - 1
+                if ind % self._ac_surrogate.get_negation_index() != prev_ind:
+                    if str(mask_index) not in mask_group_change:
+                        mask_group_change.append(str(mask_index))
+                        enc_data[:, mask_index] = 0
+                        if ind >= self._ac_surrogate.get_negation_index():
+                            if mask_index[prev_ind + 1] and rule_change[0][prev_ind + 1] == 0:
+                                new_ind = prev_ind + 1
+                            elif mask_index[prev_ind - 1] and rule_change[0][prev_ind - 1] == 0:
+                                new_ind = prev_ind - 1
+                            else:
+                                new_ind = None
                         else:
-                            new_ind = None
-                    else:
-                        new_ind = ind
+                            new_ind = ind
 
-                    if new_ind is not None:
-                        # apply change as a simple selection
-                        enc_data[:, new_ind] = 1
-                        enc_feature_name = self._ac_surrogate._oh_enc.get_feature_names_out()[new_ind].split('_')[0]
-                        modified_features.append(enc_feature_name)
-                        modified_index.append(new_ind)
-                        if enc_data.shape[1] > self._ac_surrogate.get_negation_index():
-                            mask_index[:self._ac_surrogate.get_negation_index()] = False
-                            enc_data[:, mask_index] = 1
-                            enc_data[:, new_ind + self._ac_surrogate.get_negation_index()] = 0
+                        if new_ind is not None:
+                            # apply change as a simple selection
+                            enc_data[:, new_ind] = 1
+                            enc_feature_name = self._ac_surrogate._oh_enc.get_feature_names_out()[new_ind].split('_')[0]
+                            modified_features.append(enc_feature_name)
+                            modified_index.append(new_ind)
+                            if enc_data.shape[1] > self._ac_surrogate.get_negation_index():
+                                mask_index[:self._ac_surrogate.get_negation_index()] = False
+                                enc_data[:, mask_index] = 1
+                                enc_data[:, new_ind + self._ac_surrogate.get_negation_index()] = 0
+                        else:
+                            mask_group_change.pop()
                     else:
-                        mask_group_change.pop()
-                else:
-                    pass
+                        pass
 
         #print("BEFORE REAL TUNING: ", self._ac_surrogate._decode(enc_data, as_pd=True).values)
+        if adjustments is None:
+            adjustments = self._original_data.copy()
         new_adjustments = self._tune_rule_change(enc_data, [rule_change], modified_features,
                                                  prev_adjustments=adjustments, bbmodel=bbmodel,
                                                  wanted_class=wanted_class)
@@ -710,7 +936,7 @@ class RuleGuidedCounterfactual:
         return enc_data, adjustments, modified_features
 
     def _get_rule_changes(self, enc_data, bbmodel, in_class, new_class, applicable_rules, prev_applicable_rules,
-                          rule_changes_list, restricted_features=None):
+                          rule_changes_list, restricted_features=None, running_counterfactuals=None):
         if restricted_features is None:
             restricted_features = []
         new_data = enc_data.copy()
@@ -742,8 +968,10 @@ class RuleGuidedCounterfactual:
                                                                                highest_class,
                                                                                new_class,
                                                                                rule_changes_flat,
+                                                                               rule_changes,
                                                                                selection_approach='naive',
                                                                                restricted_features=restricted_features)
+            #print("REPLACED RULE: ", replacement_rule)
             modified_features = list()
             if replacement_rule is not None:
                 rule_changes.append(replacement_rule)
@@ -771,11 +999,14 @@ class RuleGuidedCounterfactual:
             if complete_check:
                 tuning_rule_changes = [rule_change[0] for rule_change in rule_changes]
                 # print("DATA pre-tune: ", self._ac_surrogate._decode(enc_data, as_pd=True).values)
+                if other_adjustments is None:
+                    other_adjustments = self._original_data.copy()
                 new_adjustments = self._tune_rule_change(new_data, tuning_rule_changes, modified_features,
                                                          prev_adjustments=other_adjustments,
                                                          bbmodel=bbmodel,
                                                          wanted_class=new_class,
-                                                         final_tuning=True)
+                                                         final_tuning=True,
+                                                         current_counterfactuals=running_counterfactuals)
                 other_adjustments = new_adjustments
                 if new_adjustments is not None:
                     complete_check = str(bbmodel.predict(new_adjustments)[0]) == str(new_class)
@@ -822,7 +1053,7 @@ class RuleGuidedCounterfactual:
         #print("CALL APPLICABLE")
         applicable_rules = self._get_applicable_rules(enc_data)
 
-        new_data = in_data
+        new_data = in_data.copy()
         self._original_data = in_data.copy()
 
         ignore_changes = list()  # include comments, what is this now in new context???
@@ -836,13 +1067,20 @@ class RuleGuidedCounterfactual:
                                                             in_class, new_class,
                                                             applicable_rules, prev_applicable_rules,
                                                             rule_changes_list,
-                                                            restricted_features=restricted_features)
+                                                            restricted_features=restricted_features,
+                                                            running_counterfactuals=new_data_values_list)
 
             if new_data is not None and new_data is not False:
                 current_time = datetime.datetime.now().time()
                 print(f'Parent process found ({len(new_data_values_list) + 1} so far ({n_tries + 1}) attempts))')
                 print(f'-- started: {prev_time} | finished: {current_time}')
                 prev_time = current_time
+                #print("ORIGINAL DATA: ", self._original_data)
+                #print("NEW DATA: ", new_data)
+                print(new_data.to_numpy())
+                for feat in new_data.columns:  # fix any nan values
+                    if pd.isna(new_data[feat].values[0]):
+                        new_data[feat] = self._original_data[feat].values[0]
                 new_applicable_rules = self._get_applicable_rules(self._ac_surrogate._encode(new_data.to_numpy()))
                 new_data_values_list.append(new_data.copy())
                 if len(rule_changes) != 0:
@@ -863,13 +1101,25 @@ class RuleGuidedCounterfactual:
 
             n_tries += 1
 
-        print("OTHER CHECKS: ")
-        print(len(new_data_values_list))
-        print(new_data)
-        print(n_counterfactuals)
+        #print("OTHER CHECKS: ")
+        #print(len(new_data_values_list))
+        #print(new_data)
+        #print(n_counterfactuals)
+        rule_changes_list = [rule_changes_list[i] for i in range(len(rule_changes_list)) if i not in ignore_changes]
+        if 0 < len(new_data_values_list) < n_counterfactuals:
+            #print("PRE EXTEND LENGTH: ", len(new_data_values_list))
+            # use the rules that were passed to produce more diverse counterfactuals
+            extra_counterfactuals, extra_rules = self._select_within_rules(enc_data, rule_changes_list,
+                                                                           list(),
+                                                                           new_data_values_list,
+                                                                           bbmodel=bbmodel,
+                                                                           wanted_class=new_class)
+            #print("SELECTED WITHIN: ", extra_counterfactuals)
+            new_data_values_list.extend(extra_counterfactuals)
+            rule_changes_list.extend(extra_rules)
 
         print(f'COMPLETED after ({n_tries}) found ({len(new_data_values_list)}) counterfactuals | began {start_time} | finished {datetime.datetime.now().time()}', flush=True)
-        rule_changes_list = [rule_changes_list[i] for i in range(len(rule_changes_list)) if i not in ignore_changes]
+        #print("FINAL COUNTER NUMBER: ", len(new_data_values_list))
         return (new_data_values_list, rule_changes_list)
 
 # ************* END OF RuleGuidedCounterfactual ************* #

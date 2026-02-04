@@ -18,6 +18,9 @@ import sys
 #assert False
 import multiprocessing as mp
 import os
+
+import barbe.perturber
+
 from evaluation_metrics import *
 import dill
 from itertools import product
@@ -80,7 +83,9 @@ def single_repetition(jj, explainer_call=None,
                       training_data=None,
                       test_without_perturb=None,
                       bbmodel_training_labels=None,
-                      categorical_features=None):
+                      categorical_features=None,
+                      distance_function=None,
+                      perturbed_rows=None):
     # TODO: check if we can pool resources and run parallel experiments alongside these parallel ones
     #  probably just divide up resources to make npools that each have 10 cpus from the main process...
     # input everything that is needed and also the repetition number
@@ -110,12 +115,12 @@ def single_repetition(jj, explainer_call=None,
                                    **selected_exp_settings)
 
         start = time.time()
-        explanation = explainer.explain(pert_row.copy(), bbmodel, ignore_errors=True)
+        explanation = explainer.explain(perturbed_rows.iloc[jj:(jj+1)].copy(), bbmodel, ignore_errors=True)
         end = time.time()
         #print("RULES: ", jj, explainer.get_rules())
 
         input_row = pd.DataFrame(columns=list(training_data), index=[0])
-        input_row.loc[0, :] = pert_row.to_numpy().reshape((1, -1))
+        input_row.loc[0, :] = perturbed_rows.iloc[jj:(jj+1)].to_numpy().reshape((1, -1))
 
         result_row.append(bbmodel.predict(input_row.copy())[0])  # original-class
         result_row.append(end - start)  # explain-time
@@ -129,13 +134,13 @@ def single_repetition(jj, explainer_call=None,
             wanted_class = None
 
         if explanation_check:
-            all_counterfactuals = explainer.get_counterfactuals(pert_row.copy(), bbmodel, wanted_class,
-                                                                n_counterfactuals=5,
+            all_counterfactuals = explainer.get_counterfactuals(perturbed_rows.iloc[jj:(jj+1)].copy(), bbmodel, wanted_class,
+                                                                n_counterfactuals=5, distance_calculator=distance_function,
                                                                 **counter_settings)
             exp_local_fidelity = explainer.get_surrogate_fidelity(comparison_model=bbmodel,
                                                                   comparison_data=test_without_perturb,
                                                                   weights='euclidean',
-                                                                  original_data=pert_row)
+                                                                  original_data=perturbed_rows.iloc[jj:(jj+1)])
 
             result_row.append(exp_local_fidelity)  # fidelity
 
@@ -143,7 +148,7 @@ def single_repetition(jj, explainer_call=None,
                 "Rep-Number": int(jj+1),
                 "Sample-Number": pert_row.index[0]
             }
-            formatted_counters = explainer.format_counterfactuals(pert_row, all_counterfactuals,
+            formatted_counters = explainer.format_counterfactuals(perturbed_rows.iloc[jj:(jj+1)], all_counterfactuals,
                                                                   extra_details=extra_details)
             formatted_rules = explainer.format_rules(all_counterfactuals,
                                                      extra_details=extra_details)
@@ -153,9 +158,10 @@ def single_repetition(jj, explainer_call=None,
             result_row.append(-1)
             result_row.append(-1)
         if explanation is None:
-            for _ in range(3+training_data.shape[1]):  # put -1 where jaccard metrics are
+            for _ in range(4+training_data.shape[1]):  # put -1 where jaccard metrics are
                 result_row.append(-1)
         else:
+            result_row.append(-1)
             result_row.append(-1)
             result_row.append(-1)
             result_row.append(-1)
@@ -180,7 +186,7 @@ def stability_experiment(training_data,  # data used to train explainer
                          perturb_data,  # data to explain
                          test_data,  # test data for fidelity evaluation
                          bbmodel,  # pretrained black-box if needed
-                         n_repetitions=10,
+                         n_repetitions=2,
                          explainer_name="BARBE",
                          discrete_features=None,  # discrete features if required by explainer
                          restricted_features=None,  # features to restrict for further counterfactuals
@@ -205,6 +211,8 @@ def stability_experiment(training_data,  # data used to train explainer
         exp_settings_names += [str(i) for i in range(len(explainer_settings) - len(exp_settings_names))]
 
     relative_metrics = StabilityMetrics(training_data, bbmodel)  # requires training data
+    data_perturber = barbe.perturber.BarbePerturber(training_data=training_data, dev_scaling_factor=12,
+                                                    random_seed=8577)  # randomly chosen seed so that perturbations are consistent
     #relative_metrics.ground_truth_faithfulness([])
     #assert False
     evaluation_metrics = {'Explanation Length': relative_metrics.exp_length  # how many non-zero features are in exp
@@ -213,7 +221,8 @@ def stability_experiment(training_data,  # data used to train explainer
                            'original-class', 'explain-time', 'mean-abs-imp-diff', 'fidelity', 'hit',
                            'jaccard-5',  # top 5 since many will look at these
                            'jaccard-N/2',  # top N/2 to accommodate size better
-                           'jaccard-N'  # top N for long explanations and to cover our bases
+                           'jaccard-N',  # top N for long explanations and to cover our bases
+                           'RIS'  # relative input stability
                            ]
     for i in range(training_data.shape[1]):  # consider each position since we do not know how long the ground truth is
         result_column_names.append(f'jaccard-pos-{i+1}')
@@ -234,6 +243,13 @@ def stability_experiment(training_data,  # data used to train explainer
 
         pert_row = perturb_data.iloc[i:(i+1)]  # row to explain
         test_without_perturb = test_data.drop(i, inplace=False, axis=0)  # tests without the explained sample
+
+
+        perturbed_rows = data_perturber.produce_perturbation(2*n_repetitions, data_row=pert_row.copy())
+        class_labels = bbmodel.predict(perturbed_rows)
+        perturbed_rows = perturbed_rows.loc[class_labels == class_labels[0]]
+        perturbed_rows.reset_index(drop=True)
+
 
         prev_time = start_iteration
         start_iteration = datetime.now()
@@ -262,7 +278,9 @@ def stability_experiment(training_data,  # data used to train explainer
                                                      training_data=training_data,
                                                      test_without_perturb=test_without_perturb,
                                                      bbmodel_training_labels=training_data_label,
-                                                     categorical_features=discrete_features
+                                                     categorical_features=discrete_features,
+                                                     distance_function=relative_metrics,
+                                                     perturbed_rows=perturbed_rows
                                                  ) for jj in range(n_repetitions)]
 
             if all_repetitions is not None:
@@ -312,6 +330,10 @@ def stability_experiment(training_data,  # data used to train explainer
                 head_results_row.append(jcn)
                 head_results_row.append(jcf)
 
+                ris = relative_metrics.relative_input_stability(all_explanations, 0, perturbed_rows)
+                print("RIS: ", ris)
+                head_results_row.append(ris)
+
                 for k in range(training_data.shape[1]):
                     print(f"Jaccard Pos {k+1}:", relative_metrics.position_jaccard_index(all_explanations, k))
                     head_results_row.append(relative_metrics.position_jaccard_index(all_explanations, k))
@@ -351,6 +373,7 @@ def stability_experiment(training_data,  # data used to train explainer
         result_row.append(jc5)
         result_row.append(jcn)
         result_row.append(jcf)
+        result_row.append(-1)
 
         for k in range(training_data.shape[1]):
             pos_k_jaccard = 1 - relative_metrics.position_jaccard_index(all_explanations, k)
@@ -363,13 +386,14 @@ def stability_experiment(training_data,  # data used to train explainer
         results.loc[results.shape[0]] = result_row
 
     if results.shape[0] > 0:
-        counter_df = pd.concat(all_counters, ignore_index=True)
-        rules_df = pd.concat(all_rules, ignore_index=True)
         results.to_csv("results/" + "_".join([data_name,
                                               str(explainer_name),
                                               "nruns" + str(local_test_end - local_test_start)]) +
                        f"_{index_begin}-{local_test_end - 1}"
                        f"_stability_results.csv")
+    if len(all_counters) > 0:
+        counter_df = pd.concat(all_counters, ignore_index=True)
+        rules_df = pd.concat(all_rules, ignore_index=True)
         counter_df.to_csv("results/" + "_".join([data_name,
                                               str(explainer_name),
                                               "nruns" + str(local_test_end - local_test_start)]) +
