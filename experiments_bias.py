@@ -115,6 +115,9 @@ def single_repetition(jj, explainer_call=None,
                                    **selected_exp_settings)
 
         start = time.time()
+        #print("PERTURBED ROWS")
+        #print(perturbed_rows.shape)
+        #print(perturbed_rows)
         explanation = explainer.explain(perturbed_rows.iloc[jj:(jj+1)].copy(), bbmodel, ignore_errors=True)
         end = time.time()
         #print("RULES: ", jj, explainer.get_rules())
@@ -186,7 +189,7 @@ def stability_experiment(training_data,  # data used to train explainer
                          perturb_data,  # data to explain
                          test_data,  # test data for fidelity evaluation
                          bbmodel,  # pretrained black-box if needed
-                         n_repetitions=2,
+                         n_repetitions=5,
                          explainer_name="BARBE",
                          discrete_features=None,  # discrete features if required by explainer
                          restricted_features=None,  # features to restrict for further counterfactuals
@@ -211,7 +214,7 @@ def stability_experiment(training_data,  # data used to train explainer
         exp_settings_names += [str(i) for i in range(len(explainer_settings) - len(exp_settings_names))]
 
     relative_metrics = StabilityMetrics(training_data, bbmodel)  # requires training data
-    data_perturber = barbe.perturber.BarbePerturber(training_data=training_data, dev_scaling_factor=12,
+    data_perturber = barbe.perturber.BarbePerturber(training_data=training_data, dev_scaling_factor=10,
                                                     random_seed=8577)  # randomly chosen seed so that perturbations are consistent
     #relative_metrics.ground_truth_faithfulness([])
     #assert False
@@ -245,10 +248,15 @@ def stability_experiment(training_data,  # data used to train explainer
         test_without_perturb = test_data.drop(i, inplace=False, axis=0)  # tests without the explained sample
 
 
-        perturbed_rows = data_perturber.produce_perturbation(2*n_repetitions, data_row=pert_row.copy())
+        perturbed_rows = data_perturber.produce_perturbation(100*n_repetitions, data_row=pert_row.copy())
         class_labels = bbmodel.predict(perturbed_rows)
         perturbed_rows = perturbed_rows.loc[class_labels == class_labels[0]]
         perturbed_rows.reset_index(drop=True)
+
+        #print("LABELS:")
+        #print(class_labels)
+        #print(perturbed_rows.shape)
+
 
 
         prev_time = start_iteration

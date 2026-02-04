@@ -23,7 +23,7 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
         super().__init__(**kwargs)
 
     def format_counterfactuals(self, data, counterfactuals, extra_details=None):
-        print("ALL COUNTERS: ", counterfactuals)
+        #print("ALL COUNTERS: ", counterfactuals)
         if counterfactuals is None or len(counterfactuals[0]) < 1:
             return None
         if extra_details is None:
@@ -46,11 +46,11 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
                 formatted_data.loc[i, col] = counterfactuals[0][i-1][col].values[0]
             #formatted_data.loc[i, counterfactuals[0][0].columns] = counterfactuals[0][i]
 
-        print("FORMATTED DATA: ", formatted_data)
+        #print("FORMATTED DATA: ", formatted_data)
         return formatted_data
 
     def format_rules(self, counterfactuals, extra_details=None):
-        print("ALL COUNTERS: ", counterfactuals)
+        #print("ALL COUNTERS: ", counterfactuals)
         if counterfactuals is None or len(counterfactuals[0]) < 1:
             return None
         if extra_details is None:
@@ -70,7 +70,7 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
                     formatted_rules.loc[running_tally, key] = extra_details[key]
 
                 formatted_rules.loc[running_tally, "Rule Number"] = rule_number
-                print("ITEM: ", rule)
+                #print("ITEM: ", rule)
                 formatted_rules.loc[running_tally, "Details"] = str(rule[1:])
                 new_item = self._surrogate_model._rule_translation(rule[0])
                 for specific_item in new_item.split(","):
@@ -78,7 +78,7 @@ class BiasDetectionBARBE(ClusterBalancedBARBE):
                     end = specific_item.find("'", start+1)
                     item_column = specific_item[(start+1):end]
                     formatted_rules.loc[running_tally, item_column] += specific_item
-        print("FORMATTED RULES: ", formatted_rules)
+        #print("FORMATTED RULES: ", formatted_rules)
         return formatted_rules
 
     def get_counterfactuals(self, data_row, bbmodel, wanted_class, n_counterfactuals=5,

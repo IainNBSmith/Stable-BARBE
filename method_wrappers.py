@@ -173,7 +173,7 @@ class WrappedSLime(SLimeNewPert):
         self._n_labels = len(np.unique(training_labels))
         # print(self.encoder.transform(pert_row))
         # assert False
-        print(self._training_data)
+        #print(self._training_data)
         super().__init__(training_data=self._training_data,
                          training_labels=training_labels,
                          feature_names=self._feature_names,

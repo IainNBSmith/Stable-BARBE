@@ -140,7 +140,7 @@ class RuleGuidedCounterfactual:
         #print("CHECK RIGHT: ", np.sum([np.any(rule_enc[np.array(self._feature_map[:len(rule_enc)]) == i] == 1) for i in range(1, np.max(self._feature_map)+1)]))
         #print(rule_enc[self._feature_map == 1])
         #print(self._feature_map)
-        print(np.any(rule_enc[self._feature_map == 1] == 1))
+        #print(np.any(rule_enc[self._feature_map == 1] == 1))
         if check_type == 'applicable':
             return np.sum(rule_enc & data_enc) == np.sum([np.any(rule_enc[np.array(self._feature_map[:len(rule_enc)]) == i] == 1) for i in range(1, np.max(self._feature_map)+1)])
         elif check_type == 'number':
@@ -499,9 +499,9 @@ class RuleGuidedCounterfactual:
 
         i = 0
         current_check = self._rule_classes[new_class][0]
-        print("NUMBER OF RULES: ", len(self._rule_classes[new_class]))
-        print("ALL TO CHECK: ", self._rule_classes[new_class])
-        print("ALL PREVIOUSLY APPLIED: ", rule_changes)
+        #print("NUMBER OF RULES: ", len(self._rule_classes[new_class]))
+        #print("ALL TO CHECK: ", self._rule_classes[new_class])
+        #print("ALL PREVIOUSLY APPLIED: ", rule_changes)
         # look for rules until a valid option is found
         while ((any([str(current_check) == str(app) for app in applicable_rules[new_class]])
                or any([str(current_check) == str(used) for used in rule_changes]) or
@@ -510,8 +510,8 @@ class RuleGuidedCounterfactual:
                (
                 i < len(self._rule_classes[new_class])
                )):
-            print("CURRENT CHECK: ", current_check)
-            print("CURRENT APPLIED: ", rule_changes)
+            #print("CURRENT CHECK: ", current_check)
+            #print("CURRENT APPLIED: ", rule_changes)
 
             i += 1
             if i < len(self._rule_classes[new_class]):
@@ -519,7 +519,7 @@ class RuleGuidedCounterfactual:
 
         if i == len(self._rule_classes[new_class]):
             current_check = None
-        print("RETURNING: ", current_check)
+        #print("RETURNING: ", current_check)
         return current_check, ""
 
     def _get_feature_correlation(self, feat_1, feat_2):
@@ -593,7 +593,7 @@ class RuleGuidedCounterfactual:
             if current_feature != self._feature_map[ind]:
                 current_feature = self._feature_map[ind]
                 if not all_none and not at_least_one_value:
-                    print("CHECK FALSE")
+                    #print("CHECK FALSE")
                     return False
                 at_least_one_value = False
                 all_none = True
@@ -1072,12 +1072,12 @@ class RuleGuidedCounterfactual:
 
             if new_data is not None and new_data is not False:
                 current_time = datetime.datetime.now().time()
-                print(f'Parent process found ({len(new_data_values_list) + 1} so far ({n_tries + 1}) attempts))')
-                print(f'-- started: {prev_time} | finished: {current_time}')
+                #print(f'Parent process found ({len(new_data_values_list) + 1} so far ({n_tries + 1}) attempts))')
+                #print(f'-- started: {prev_time} | finished: {current_time}')
                 prev_time = current_time
                 #print("ORIGINAL DATA: ", self._original_data)
                 #print("NEW DATA: ", new_data)
-                print(new_data.to_numpy())
+                #print(new_data.to_numpy())
                 for feat in new_data.columns:  # fix any nan values
                     if pd.isna(new_data[feat].values[0]):
                         new_data[feat] = self._original_data[feat].values[0]
@@ -1118,7 +1118,7 @@ class RuleGuidedCounterfactual:
             new_data_values_list.extend(extra_counterfactuals)
             rule_changes_list.extend(extra_rules)
 
-        print(f'COMPLETED after ({n_tries}) found ({len(new_data_values_list)}) counterfactuals | began {start_time} | finished {datetime.datetime.now().time()}', flush=True)
+        #print(f'COMPLETED after ({n_tries}) found ({len(new_data_values_list)}) counterfactuals | began {start_time} | finished {datetime.datetime.now().time()}', flush=True)
         #print("FINAL COUNTER NUMBER: ", len(new_data_values_list))
         return (new_data_values_list, rule_changes_list)
 
