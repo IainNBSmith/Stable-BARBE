@@ -20,6 +20,8 @@ TODO: study the impacts of the number of perturbations (on best variant ideally.
     7) 5000 (4)
 
 '''
+import os
+import sys
 
 from sklearn.metrics import adjusted_rand_score
 import barbe.explainer
@@ -31,10 +33,21 @@ from barbe.explainer import BARBE
 from barbe.perturber import BarbePerturber
 from imblearn.over_sampling import SMOTE
 from sklearn.mixture import GaussianMixture
+from sklearn.cluster import KMeans
 
 # TODO: add to reqs
 from mixture_models import mixt
 from autograd.scipy.special import gammaln
+
+
+class HiddenPrint:
+    def __enter__(self):
+        self._original_stdout = sys.stdout
+        sys.stdout = open(os.devnull, 'w')
+
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        sys.stdout.close()
+        sys.stdout = self._original_stdout
 
 
 class MixtWrapper:
@@ -56,8 +69,8 @@ class MixtWrapper:
     def fit(self, X, y=None):
         X = X.to_numpy()
         self._model = mixt.TMM(X)
-        init_params = self._model.init_params(**self._init_params_kwargs)
-        self._params = self._model.fit(init_params, "grad_descent")[-1]
+        init_params = self._model.init_params(use_kmeans=True, **self._init_params_kwargs)
+        self._params = self._model.fit(init_params, "rms_prop")[-1]
 
         return self.predict(X)
 
@@ -522,12 +535,14 @@ class ClusterBalancedPertuber(BarbePerturber):
 
     def _get_clustering_algorithm(self, named_algorithm, **kwargs):
         if named_algorithm == 'Balanced-Clusters':
-            return ClassBalancedKmeans(k=self._n_classes+1, **kwargs)
+            return ClassBalancedKmeans(k=self._n_classes, **kwargs)
+        elif named_algorithm == "KMeans":
+            return KMeans(n_clusters=self._n_classes, init='random', n_init=10)
         elif named_algorithm == 'Gaussian-Mixtures':
             # make twice as many clusters as classes
-            return GaussianMixture(n_components=self._n_classes+1, covariance_type="full", n_init=10, **kwargs)
+            return GaussianMixture(n_components=self._n_classes, covariance_type="full", n_init=10, **kwargs)
         elif 'MixT' in named_algorithm:
-            return MixtWrapper(num_components=self._n_classes+1, scale=1, constraint="VVV")
+            return MixtWrapper(num_components=self._n_classes, scale=1)#, constraint="VVV")
         return None
 
     def _get_balancing_method(self, named_method, **kwargs):
@@ -628,6 +643,10 @@ class ClusterBalancedPertuber(BarbePerturber):
             clusters = self._clustering_algorithm.fit_predict(enc_training_data)
             row_cluster = self._clustering_algorithm.predict(enc_row)
 
+        elif self._named_clustering_algorithm == "KMeans":
+            clusters = self._clustering_algorithm.fit_predict(enc_training_data)
+            row_cluster = self._clustering_algorithm.predict(enc_row)
+
         elif self._named_clustering_algorithm == 'Balanced-Clusters':
             training_labels = bbmodel.predict(self._training_data)
             row_label = bbmodel.predict(data_row)
@@ -651,7 +670,8 @@ class ClusterBalancedPertuber(BarbePerturber):
             #assert False
             # check if the row cluster is balanced
         elif 'MixT' in self._named_clustering_algorithm:  # TODO: also try to separate and cluster based on proportions
-            clusters = self._clustering_algorithm.fit(enc_training_data)
+            with HiddenPrint():
+                clusters = self._clustering_algorithm.fit(enc_training_data)
             row_cluster = self._clustering_algorithm.predict(enc_row)
             # get each of these values from the clustering algorithm
             self._means = self._clustering_algorithm.get_mean(row_cluster[0])
@@ -678,7 +698,7 @@ class ClusterBalancedPertuber(BarbePerturber):
             perturbations = None
             enc_row = self._encoder.transform(data_row)
             proportion = self._clustering_algorithm.predict_proba(enc_row)
-            for i in range(self._n_classes + 1):
+            for i in range(self._n_classes):
                 # set each value to use for perturbations of each class
                 self._means = self._clustering_algorithm.get_mean(i)
                 self._covariance = self._clustering_algorithm.get_cov(i)

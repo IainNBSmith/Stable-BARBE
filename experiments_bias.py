@@ -189,7 +189,7 @@ def stability_experiment(training_data,  # data used to train explainer
                          perturb_data,  # data to explain
                          test_data,  # test data for fidelity evaluation
                          bbmodel,  # pretrained black-box if needed
-                         n_repetitions=5,
+                         n_repetitions=10,
                          explainer_name="BARBE",
                          discrete_features=None,  # discrete features if required by explainer
                          restricted_features=None,  # features to restrict for further counterfactuals

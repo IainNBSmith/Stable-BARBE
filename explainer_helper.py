@@ -30,11 +30,13 @@ def get_explainer_settings(explainer):
         explainer_settings = []
         explainer_names = []
         distribution = ['standard-normal', 'normal']
-        balancing_types = ['under-sampling',
-                           'None',
+        balancing_types = ['None',
+                           'under-sampling',
                            'SMOTE'
                            ]
         clustering_types = ['None',
+                            'KMeans',
+                            # 'Gaussian-Mixtures',  # implemented but not relevant for the test comparison
                             'MixT',
                             'prop-MixT',
                             ]
