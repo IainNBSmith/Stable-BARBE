@@ -2,8 +2,8 @@
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=28
-#SBATCH --mem-per-cpu=4G
-#SBATCH --time=24:00:00
+#SBATCH --mem-per-cpu=2G
+#SBATCH --time=2-00:00:00
 #SBATCH --output=sbarbe_categorical_experiments_bias.out
 #SBATCH --error=sbarbe_categorical_experiments_bias.err
 #SBATCH --account=def-zaiane
