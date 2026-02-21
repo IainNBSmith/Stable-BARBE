@@ -19,7 +19,7 @@ The important directories and code in this repository are as follows:
 from bias_extension import BiasDetectionBARBE
 from dataset_helper import get_dataset, get_training_proportion
 from pretraining_bb_crossvalidation import cross_validate_save_model
-counter_generator = RuleGuidedCounterfactual()
+
 training_data, training_data_label, test_data, categorical_features, _ = get_dataset('Loan')
 bbmodel = cross_validate_save_model(training_data, training_data_label, categorical_features, 'Loan',
                                     model_type='Random-Forest')
@@ -27,5 +27,4 @@ explainer_training_data = get_training_proportion(training_data, bbmodel_trainin
 
 explainer = BiasDetectionBARBE(training_data=training_data)
 explainer.explain(test_data.iloc[0], bbmodel)
-counterfactuals = explainer.get_counterfactuals(test_data.iloc[0], bbmodel, 'N', 5)
 ```
