@@ -14,7 +14,7 @@ The important directories and code in this repository are as follows:
 * pretraining_bb_crossvalidation.py: contains all code necessary to cross-validate and save neural network and random forest methods on all experiment datasets.
 * requirements.txt: contains all requirements to run the code.
 
-## Example Call to cBARBE
+## Example Call to BARBE+PBC
 ```
 from bias_extension import BiasDetectionBARBE
 from dataset_helper import get_dataset, get_training_proportion
