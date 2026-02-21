@@ -16,5 +16,5 @@ source $SLURM_TMPDIR/env/bin/activate
 pip install --upgrade pip --quiet
 pip install -r requirements.txt --quiet
 
-python -W ignore experiments_stability.py S-LIME 50 run-experiments Wine Breast-Cancer Spam
-python -W ignore experiments_stability.py S-LIME 50 run-experiments Loan German-Credit Employee-Attrition COMPAS
+python -W ignore experiments_bias.py S-LIME 50 run-experiments Wine Breast-Cancer Spam
+python -W ignore experiments_bias.py S-LIME 50 run-experiments Loan German-Credit Employee-Attrition COMPAS

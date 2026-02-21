@@ -1,4 +1,5 @@
 '''
+#NOTE: just added 1/3 ratio rather than 80% ratio, competitors may need to be rerun
 This script contains code for each experiment we ran on BARBE, LORE, LIME, S-LIME, and 'Gradient Method'.
 It establishes a basic experimental setup for each method along with a setup for
  comparing each adjustment to rule selection we ran on BARBE.
@@ -66,9 +67,12 @@ from functools import partial
 from evaluation_metrics import StabilityMetrics
 #from stable_extension import ClusterBalancedBARBE
 from bias_extension import BiasDetectionBARBE
-#from method_wrappers import WrappedLore, WrappedLime, WrappedSLime, WrappedSHAP#, WrappedGradient
+from method_wrappers import WrappedLime, WrappedSLime, WrappedSHAP#, WrappedGradient
 EXPLAINER_OBJECTS = {
-    'BARBE': BiasDetectionBARBE
+    'BARBE': BiasDetectionBARBE,
+    'LIME': WrappedLime,
+    'S-LIME': WrappedSLime,
+    'SHAP': WrappedSHAP
 }
 
 
@@ -85,7 +89,8 @@ def single_repetition(jj, explainer_call=None,
                       bbmodel_training_labels=None,
                       categorical_features=None,
                       distance_function=None,
-                      perturbed_rows=None):
+                      perturbed_rows=None,
+                      explainer_name=None):
     # TODO: check if we can pool resources and run parallel experiments alongside these parallel ones
     #  probably just divide up resources to make npools that each have 10 cpus from the main process...
     # input everything that is needed and also the repetition number
@@ -104,13 +109,15 @@ def single_repetition(jj, explainer_call=None,
         result_row = head_results_row.copy()
         result_row.append(jj + 1)  # repetition-number
         # random sample the training data again...
+        # CHANGED HERE
         random_training_data = get_training_proportion(training_data, bbmodel_training_labels, categorical_features,
-                                                       proportion=0.8, random_state=[32, 57, 89, 1123, 78413, 12, 765, 74111, 89, 1][jj])
+                                                       proportion=1/3, random_state=[32, 57, 89, 1123, 78413, 12, 765, 74111, 89, 1][jj])
         #training_data = training_data.sample(frac=0.8, random_state=[32, 57, 89, 1123, 78413,
         #                                                             12, 765, 74111, 89, 1][jj])
 
         # makes an explainer object from whichever named method was given
-
+        if 'SHAP' in explainer_name:
+            selected_exp_settings['categorical_features'] = categorical_features
         explainer = explainer_call(training_data=random_training_data,
                                    **selected_exp_settings)
 
@@ -137,9 +144,10 @@ def single_repetition(jj, explainer_call=None,
             wanted_class = None
 
         if explanation_check:
-            all_counterfactuals = explainer.get_counterfactuals(perturbed_rows.iloc[jj:(jj+1)].copy(), bbmodel, wanted_class,
-                                                                n_counterfactuals=5, distance_calculator=distance_function,
-                                                                **counter_settings)
+            if False:#'BARBE' in explainer_name:
+                all_counterfactuals = explainer.get_counterfactuals(perturbed_rows.iloc[jj:(jj+1)].copy(), bbmodel, wanted_class,
+                                                                    n_counterfactuals=5, distance_calculator=distance_function,
+                                                                    **counter_settings)
             exp_local_fidelity = explainer.get_surrogate_fidelity(comparison_model=bbmodel,
                                                                   comparison_data=test_without_perturb,
                                                                   weights='euclidean',
@@ -151,10 +159,11 @@ def single_repetition(jj, explainer_call=None,
                 "Rep-Number": int(jj+1),
                 "Sample-Number": pert_row.index[0]
             }
-            formatted_counters = explainer.format_counterfactuals(perturbed_rows.iloc[jj:(jj+1)], all_counterfactuals,
-                                                                  extra_details=extra_details)
-            formatted_rules = explainer.format_rules(all_counterfactuals,
-                                                     extra_details=extra_details)
+            if False:#'BARBE' in explainer_name:
+                formatted_counters = explainer.format_counterfactuals(perturbed_rows.iloc[jj:(jj+1)], all_counterfactuals,
+                                                                      extra_details=extra_details)
+                formatted_rules = explainer.format_rules(all_counterfactuals,
+                                                         extra_details=extra_details)
 
             result_row.append(relative_metrics.hit_rate(pert_row, explainer))  # hit-rate
         else:
@@ -288,7 +297,8 @@ def stability_experiment(training_data,  # data used to train explainer
                                                      bbmodel_training_labels=training_data_label,
                                                      categorical_features=discrete_features,
                                                      distance_function=relative_metrics,
-                                                     perturbed_rows=perturbed_rows
+                                                     perturbed_rows=perturbed_rows,
+                                                     explainer_name=explainer_name
                                                  ) for jj in range(n_repetitions)]
 
             if all_repetitions is not None:
@@ -354,8 +364,8 @@ def stability_experiment(training_data,  # data used to train explainer
     for j in range(len(explainer_settings)):
         all_explanations = [sorted(list_average_explanation[j][i].items(), key=lambda x: x[1], reverse=True) for i in range(len(list_average_explanation[j]))]
         result_row = list()
-        result_row.append(str(selected_exp_name))  # sample-number
         selected_exp_name, _ = explainer_settings[j]
+        result_row.append(str(selected_exp_name))  # sample-number
         result_row.append('Overall Explanation Diversity (GT Faithfulness and Inverse Jaccard)')  # explanation-method
 
         # for this position replace ground_truth fidelity with
@@ -420,13 +430,16 @@ def check_results_exist(exp_combs):  # checking will still take a while
         blackbox, dataset, explainers_assigned, sample_splits = assigned_exp
         low_split, high_split = sample_splits
         n_shuffle, explainers_assigned = explainers_assigned
-        data_name = f'biasStabilityTests-{blackbox}-{dataset}-settingShuffle{n_shuffle}'
+        data_name = f'thirdBiasStabilityTests-{blackbox}-{dataset}-settingShuffle{n_shuffle}'
         result_name = ("results/" + "_".join([data_name, str(explainer),
-                                             "nruns" + str(low_split - high_split)]) +
+                                             "nruns" + str(high_split-low_split)]) +
                        f"_{low_split}-{high_split - 1}"
                        f"_stability_results.csv")
         if not os.path.isfile(result_name):  # may result in the final of an odd group being rerun but, whatever...
+            #print("ADDED EXPERIMENT: ", result_name)
             final_experiments.append(assigned_exp)
+        #else:
+        #    print("ALREADY RAN: ", assigned_exp)
 
     return final_experiments
 
@@ -514,7 +527,7 @@ def worker_process_call(experiment_assigned):
                          explainer_settings=explainers_assigned,
                          local_test_start=int(low_split),
                          local_test_end=int(high_split) if high_split < test_data.shape[0] else int(test_data.shape[0]),
-                         data_name=f'biasStabilityTests-{blackbox}-{dataset}-settingShuffle{n_shuffle}')
+                         data_name=f'thirdBiasStabilityTests-{blackbox}-{dataset}-settingShuffle{n_shuffle}')
 
 
 if ncpus == 1:

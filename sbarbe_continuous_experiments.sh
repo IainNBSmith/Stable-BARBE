@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
-#SBATCH --cpus-per-task=28
+#SBATCH --cpus-per-task=56
 #SBATCH --mem-per-cpu=2G
 #SBATCH --time=2-00:00:00
 #SBATCH --output=sbarbe_continuous_experiments_bias.out
